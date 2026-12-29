@@ -71,8 +71,10 @@ npm run dev                  # http://localhost:3000
 
 ## Put it online
 
+The live site runs on Vercel and redeploys on every push to `main`.
+
 **Vercel:** import the GitHub repository, add `GEMINI_API_KEY` under Environment Variables, and deploy.
-**AWS Amplify:** connect the repository, add `GEMINI_API_KEY` as a secret or variable that the running app can read, and deploy.
+**AWS Amplify (not tested):** connect the repository, add `GEMINI_API_KEY` as a secret or variable that the running app can read, and deploy.
 
 Then open `/api/health`. `"ai": true` means the key is set. Keep the key out of the repository.
 

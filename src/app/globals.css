@@ -1,7 +1,7 @@
 :root{--paper:#f4f6ff;--card:#fff;--ink:#10133a;--mut:#4b5180;--line:#d3d8f3;--edge:#a3abdf;--soft:#e8ecfd;--blue:#2b3fd8;--sky:#cfeaff;--sun:#ffc93c;--red:#a92f0c;--ac:var(--blue);--r:14px;--sh:0 1px 2px rgba(16,19,58,.05),0 14px 34px -18px rgba(16,19,58,.22)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 "Inter Variable",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
-main{flex:1}h1,h2,h3,.brand,.title,.way b{font-family:"DM Sans Variable",system-ui,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+main{flex:1;overflow-x:clip}h1,h2,h3,.brand,.title,.way b{font-family:"DM Sans Variable",system-ui,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
 h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 14px}h1:focus{outline:none}h2{font-size:1.5rem;margin:38px 0 12px}h3{font-size:1.15rem;margin:0 0 6px}p{margin:0 0 12px}
 a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
