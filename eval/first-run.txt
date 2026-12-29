@@ -1,0 +1,13 @@
+First run, 29 December 2026, basic mode, before any rule was changed:
+  tune  37/40 labelled phrases sorted correctly
+  held  40/47 labelled phrases sorted correctly, 6/7 exclusions, 13/13 vague words, 19/19 missing details
+  replies 6/9
+After this run the failures were read and fixed, so later scores on these cases are not a fair test.
+
+Fresh set (6 new requests, written after the rules were finished), scored once on 29 December 2026, basic mode:
+  32/37 labelled phrases sorted correctly
+  6/6 exclusions caught, 7/8 vague or open wishes flagged
+  14/15 missing details reported, 1 wrongly reported missing
+  0 excluded or "maybe" items in a checklist, 0 checklist items without a real quote
+  Worst mistake: "We cannot spend more than €2,000" was read as an exclusion. Fixed afterwards.
+These are small, made-up samples. They show direction, not proof. Gemini has to be scored separately: npm run eval -- gemini fresh
