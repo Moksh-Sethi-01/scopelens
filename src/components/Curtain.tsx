@@ -2,13 +2,11 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const GROUND: Record<string, string> = { "/": "#ffd23f", "/client": "#ffd23f", "/freelancer": "#9bd5ff" };
-
-/** Moving between pages: the next page's colour spreads from where you tapped, then the page is there. */
+/** Moving between pages: the new page opens from where you tapped. */
 export function Curtain() {
   const router = useRouter();
   const path = usePathname();
-  const [at, setAt] = useState<{ x: number; y: number; color: string; out: boolean } | null>(null);
+  const [at, setAt] = useState<{ x: number; y: number; out: boolean } | null>(null);
   useEffect(() => {
     const go = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -17,7 +15,7 @@ export function Curtain() {
       if (url.origin !== location.origin || url.pathname === location.pathname || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
       const r = a.getBoundingClientRect();
-      setAt({ x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2, color: GROUND[url.pathname] ?? "#ccb6ff", out: false });
+      setAt({ x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2, out: false });
       router.prefetch(url.pathname);
       setTimeout(() => router.push(url.pathname + url.search + url.hash), 360);
     };
@@ -35,5 +33,5 @@ export function Curtain() {
     const t = setTimeout(() => setAt(null), 6000);
     return () => clearTimeout(t);
   }, [at]);
-  return at ? <div className={`curtain ${at.out ? "out" : ""}`} aria-hidden="true" style={{ background: at.color, "--x": `${at.x}px`, "--y": `${at.y}px` } as React.CSSProperties} /> : null;
+  return at ? <div className={`curtain ${at.out ? "out" : ""}`} aria-hidden="true" style={{ "--x": `${at.x}px`, "--y": `${at.y}px` } as React.CSSProperties} /> : null;
 }

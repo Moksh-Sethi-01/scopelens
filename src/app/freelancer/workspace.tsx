@@ -186,7 +186,7 @@ export function Workspace() {
             <p id="msg-note" className="small">Remove names and private details first. <Link href="/#privacy">Why?</Link> <span className="count">{message.length.toLocaleString("en")} / {MAX_MESSAGE.toLocaleString("en")}</span></p>
             {error && <p className="err" role="alert">{error}</p>}
             <div className="acts"><button className="btn big" disabled={busy || message.trim().length < 8}>{busy ? "Reading…" : "Find what they want"}</button><button type="button" className="btn ghost" onClick={byHand} disabled={busy || message.trim().length < 8}>Sort it by hand</button></div>
-            {busy && <div className="scan" role="status"><p aria-hidden="true">{sentences(message.slice(0, 900)).map((x, n) => <span key={n} style={{ "--tint": ["#8ce5b4", "#ffd23f", "#ffa892", "#9bd5ff"][n % 4], animationDelay: `${n * 0.22}s` } as React.CSSProperties}>{x.text} </span>)}</p><b>Reading every sentence…</b></div>}
+            {busy && <div className="scan" role="status"><p aria-hidden="true">{sentences(message.slice(0, 900)).map((x, n) => <span key={n} style={{ animationDelay: `${n * 0.22}s` }}>{x.text} </span>)}</p><b>Reading every sentence…</b></div>}
           </form>
         </div>
       </div>

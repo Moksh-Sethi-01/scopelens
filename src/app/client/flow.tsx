@@ -17,7 +17,6 @@ import { KINDS, templateById, templateCode, templatePage, TEMPLATES, templatesFo
 import type { Item, Project } from "@/lib/types";
 
 const DRAFT = "scopelens.client.v1";
-const GROUND: Record<Step, string> = { start: "#ffd23f", look: "#ccb6ff", goals: "#8ce5b4", how: "#9bd5ff", parts: "#ffa892", supply: "#ffd23f", money: "#8ce5b4", date: "#9bd5ff", finish: "#ccb6ff", review: "#ffd23f" };
 const KIND_ICON: Record<Kind, LucideIcon> = { beauty: Scissors, cafe: Coffee, restaurant: Utensils, shop: Store, fashion: Shirt, fitness: Dumbbell, classes: GraduationCap, health: Stethoscope, creative: Palette, home: Wrench, cars: Car, travel: Bed, events: Ticket, pets: PawPrint, finance: Scale, other: Shapes };
 const GOAL_ICON: Record<GoalKey, LucideIcon> = { book: CalendarCheck, ask: MessageCircle, prices: Tag, see: Images, buy: ShoppingBag, find: MapPin, news: Megaphone, login: KeyRound };
 
@@ -33,7 +32,8 @@ export function ClientFlow() {
   const [a, setA] = useState<Answers>(EMPTY);
   const [step, setStep] = useState<Step>("start");
   const [loaded, setLoaded] = useState(false);
-  const [flood, setFlood] = useState({ x: 0, y: 0, dir: 1 });
+  const [dir, setDir] = useState(1);
+  const scroller = useRef<HTMLDivElement>(null);
   const [nudge, setNudge] = useState(0);
   const [show, setShow] = useState<{ part: string; n: number } | null>(null);
   const [side, setSide] = useState<"site" | "brief">("site");
@@ -78,6 +78,7 @@ export function ClientFlow() {
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     window.scrollTo({ top: 0 });
+    scroller.current?.scrollTo({ top: 0 });
     const t = setTimeout(() => heading.current?.focus({ preventScroll: true }), calm ? 0 : 260);
     return () => clearTimeout(t);
   }, [step, calm]);
@@ -87,14 +88,14 @@ export function ClientFlow() {
   const missing = gap(step, a);
   const firstGap = steps.findIndex((s) => gap(s, a));
 
-  const go = (to: Step, e?: { clientX: number; clientY: number }) => {
-    setFlood({ x: e?.clientX || window.innerWidth * 0.3, y: e?.clientY || window.innerHeight * 0.85, dir: steps.indexOf(to) >= at ? 1 : -1 });
+  const go = (to: Step) => {
+    setDir(steps.indexOf(to) >= at ? 1 : -1);
     setNudge(0);
     setSide(to === "review" ? "site" : side);
     setStep(to);
     if (to === "review") followUps();
   };
-  const next = (e?: { clientX: number; clientY: number }) => (missing ? setNudge((n) => n + 1) : go(steps[at + 1], e));
+  const next = () => (missing ? setNudge((n) => n + 1) : go(steps[at + 1]));
 
   /** One request, only when the answers changed. The questions are optional: if this fails the brief still works. */
   const followUps = async () => {
@@ -260,27 +261,27 @@ export function ClientFlow() {
   if (!loaded) return <div className="flow" />;
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`flow at-${step}`} style={{ "--g": GROUND[step] } as React.CSSProperties}>
-        <div className="ground" aria-hidden="true"><AnimatePresence initial={false}><motion.i key={step} style={{ background: GROUND[step] }} initial={{ clipPath: calm ? "none" : `circle(0px at ${flood.x}px ${flood.y}px)` }} animate={{ clipPath: calm ? "none" : `circle(2600px at ${flood.x}px ${flood.y}px)` }} exit={{ opacity: 1, transition: { duration: 0.9 } }} transition={{ duration: calm ? 0 : 0.85, ease: [0.5, 0, 0.2, 1] }} /></AnimatePresence></div>
-        <ol className="trail" aria-label="Steps">{steps.map((s, n) => <li key={s} className={n < at ? "past" : n === at ? "now" : ""}><button type="button" disabled={n > (firstGap < 0 ? steps.length : firstGap)} aria-current={n === at ? "step" : undefined} onClick={(e) => n !== at && go(s, e)}>{STEP_NAMES[s]}</button></li>)}</ol>
+      <div className={`flow at-${step}`}>
+        <ol className="trail" aria-label="Steps">{steps.map((s, n) => <li key={s} className={n < at ? "past" : n === at ? "now" : ""}><button type="button" disabled={n > (firstGap < 0 ? steps.length : firstGap)} aria-current={n === at ? "step" : undefined} onClick={() => n !== at && go(s)}>{STEP_NAMES[s]}</button></li>)}</ol>
         <div className="split">
-          <div className="ask-side">
-            <AnimatePresence mode="wait" initial={false} custom={flood.dir}>
-              <motion.div key={step} className="q" custom={flood.dir}
-                variants={{ in: (d: number) => ({ opacity: 0, x: 90 * d, rotate: 1.2 * d }), on: { opacity: 1, x: 0, rotate: 0 }, out: (d: number) => ({ opacity: 0, x: -70 * d, transition: { duration: 0.16 } }) }}
-                initial="in" animate="on" exit="out" transition={{ type: "spring", stiffness: 260, damping: 28 }}
+          <div className="ask-side"><div className="ask-scroll" ref={scroller}>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div key={step} className="q" custom={dir}
+                variants={{ in: (d: number) => ({ opacity: 0, x: 36 * d, filter: "blur(6px)" }), on: { opacity: 1, x: 0, filter: "blur(0px)" }, out: (d: number) => ({ opacity: 0, x: -24 * d, filter: "blur(4px)", transition: { duration: 0.14 } }) }}
+                initial="in" animate="on" exit="out" transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
                 onKeyDown={(e: React.KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key === "Enter" && step !== "review" && t.tagName === "INPUT" && !t.closest("form")) { e.preventDefault(); next(); } }}>
                 <ClickSpark>{body[step]()}</ClickSpark>
               </motion.div>
             </AnimatePresence>
           </div>
-          {step !== "look" && <aside className="site-side" aria-label="Live preview">{stage}</aside>}
-        </div>
         <div className="dock">
           {nudge > 0 && missing && <motion.p key={nudge} className="nudge" role="alert" initial={{ x: 0 }} animate={{ x: [0, -9, 8, -5, 3, 0] }} transition={{ duration: 0.4 }}>{missing}</motion.p>}
-          {at > 0 && <button type="button" className="round big" aria-label="Back" onClick={(e) => go(steps[at - 1], e)}><ArrowLeft size={24} aria-hidden="true" /></button>}
+          {at > 0 && <button type="button" className="round big" aria-label="Back" onClick={() => go(steps[at - 1])}><ArrowLeft size={24} aria-hidden="true" /></button>}
           {step !== "look" && <button type="button" className="btn ghost see" onClick={() => setSheet(true)}>See my site</button>}
-          {step !== "review" ? <button type="button" className={`btn go ${missing ? "wait" : ""}`} onClick={(e) => next(e)}>{at === steps.length - 2 ? "See my brief" : "Continue"}</button> : <button type="button" className="btn ghost" onClick={again}>Start over</button>}
+          {step !== "review" ? <button type="button" className={`btn go ${missing ? "wait" : ""}`} onClick={next}>{at === steps.length - 2 ? "See my brief" : "Continue"}</button> : <button type="button" className="btn ghost" onClick={again}>Start over</button>}
+        </div>
+          </div>
+          {step !== "look" && <aside className="site-side" aria-label="Live preview">{stage}</aside>}
         </div>
         <Sheet open={sheet} onClose={() => setSheet(false)} label="Your site and brief so far">{stage}</Sheet>
         <Sheet open={!!trying} onClose={() => setTryOn(null)} label={trying ? `${trying.what} site` : "Site"} bar={trying && <><p><b>{trying.what}</b> {trying.mood}</p><Devices device={device} set={setDevice} /><button type="button" className="btn small" onClick={() => { set({ look: trying.id }); setTryOn(null); }}>Use this look</button></>}>

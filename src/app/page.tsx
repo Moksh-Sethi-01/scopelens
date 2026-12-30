@@ -37,9 +37,9 @@ export default function Home() {
         <h2>“No online shop for now” contains the words “online shop”</h2>
         <p className="lead">Copying words isn’t understanding. The AI only suggests, and every suggestion has to get past three checks.</p>
         <div className="gates">
-          <SpotlightCard className="gate"><h3>The words must exist</h3><p>Code looks for each quote in the original message. No match, no entry: the item is blocked and you’re told.</p></SpotlightCard>
-          <SpotlightCard className="gate"><h3>The meaning must agree</h3><p>Code reads the words around the quote for “no”, “maybe”, “later” and vague terms, and moves the item if the AI got it wrong.</p></SpotlightCard>
-          <SpotlightCard className="gate"><h3>You must accept it</h3><p>Open points stay “To be confirmed”. When the client replies, you see each change before and after. Nothing moves by itself.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>The words must exist</h3><p>Code looks for each quote in the original message. No match, no entry: the item is blocked and you’re told.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>The meaning must agree</h3><p>Code reads the words around the quote for “no”, “maybe”, “later” and vague terms, and moves the item if the AI got it wrong.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>You must accept it</h3><p>Open points stay “To be confirmed”. When the client replies, you see each change before and after. Nothing moves by itself.</p></SpotlightCard>
         </div>
       </section>
 

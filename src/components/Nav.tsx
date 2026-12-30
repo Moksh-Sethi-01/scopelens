@@ -8,7 +8,7 @@ export function Nav() {
   return (
     <header className="nav">
       <Link href="/" className="brand" aria-label="ScopeLens home">
-        <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M8 6h36a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12H26L8 60z" fill="#1b1340" /><circle cx="31" cy="27" r="9" fill="none" stroke="#fff" strokeWidth="5.5" /><path d="M38 34l8 8" stroke="#fff" strokeWidth="6" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="var(--acc)" /><circle cx="28" cy="28" r="11" fill="none" stroke="#fff" strokeWidth="6" /><path d="M37 37l11 11" stroke="#fff" strokeWidth="7" strokeLinecap="round" /></svg>
         ScopeLens
       </Link>
       <nav aria-label="Main">{item("/client", <><span>I’m a </span>client</>)}{item("/freelancer", <><span>I’m a </span>freelancer</>)}</nav>
