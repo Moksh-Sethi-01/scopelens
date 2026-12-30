@@ -72,7 +72,7 @@ export function sentences(source: string): Span[] {
   return out.filter((s) => /[\p{L}\p{N}]/u.test(s.text));
 }
 
-const CLAUSE = /,\s*(?:and|but|so|then|also)\s+|,\s+|\s+but\s+|\s+(?:and|so|then)\s+(?=(?:let|add|show|allow|have|include|we|we'll|we’ll|i|i'll|i’ll|need|can|make|keep|build|create|send|write|design|accept|take|use|it|people|customers|clients|users|visitors|no|not|maybe|launch|please|budget|you|choose|pick|see|find|get|pay|order|book|a|an|our|my)\b)|\s+(?:with|that)\s+(?=(?:a|an|our|the|online|lets?|shows?|has|no)\b)/gi;
+const CLAUSE = /,\s*(?:and|but|so|then|also)\s+|,\s+|\s+but\s+(?!for\b(?! now\b))|\s+(?:and|so|then)\s+(?=(?:let|add|show|allow|have|include|we|we'll|we’ll|i|i'll|i’ll|need|can|make|keep|build|create|send|write|design|accept|take|use|it|people|customers|clients|users|visitors|no|not|maybe|launch|please|budget|you|choose|pick|see|find|get|pay|order|book|a|an|our|my)\b)|\s+(?:with|that)\s+(?=(?:a|an|our|the|online|lets?|shows?|has|no)\b)/gi;
 
 /** Splits a sentence into clauses and keeps offsets into the full source. */
 export function clauses(sentence: Span): Span[] {
@@ -101,13 +101,19 @@ export function sentenceAt(source: string, start: number): Span {
 
 /* ---------- Meaning checks ---------- */
 
-const NOT_REALLY_NEGATIVE = /\bnot only\b|\bno later than\b|\bno more than\b|\bno less than\b|\b(?:cannot|can'?t|do not|don'?t|won'?t|not)(?: want to| wish to)? (?:be |cost |go |spend |pay |exceed )?(?:over|above|beyond|more than|exceed)\b|\b(?:cannot|can'?t|must not|should not|shouldn'?t|not) exceed\b|\bnot sure\b|\bdon'?t know\b|\bno problem\b|\bdon'?t mind\b|\bcan'?t wait\b|\bno rush\b|\bwhy not\b|\bno idea\b|\bnot decided\b|\bcan'?t describe\b|\bnot (?:very |that )?technical\b/g;
+const NOT_REALLY_NEGATIVE = /\bnot only\b|\bno later than\b|\bno more than\b|\bno less than\b|\b(?:cannot|can'?t|do not|don'?t|won'?t|not)(?: want to| wish to)? (?:be |cost |go |spend |pay |exceed )?(?:over|above|beyond|more than|exceed)\b|\b(?:cannot|can'?t|must not|should not|shouldn'?t|not) exceed\b|\bnot sure\b|\bdon'?t know\b|\bno problem\b|\bdon'?t mind\b|\bcan'?t wait\b|\bno rush\b|\bwhy not\b|\bno idea\b|\bnot decided\b|\bcan'?t describe\b|\bnot (?:very |that )?technical\b|\bnot (?:too |very |that |so )?(?:expensive|costly|pricey|much)\b|\b(?:don'?t|do not) have (?:any |a |the |our )?(?:good |proper )?(?:photos?|pictures?|pics|images?|logo|videos?)\b|\bnothing (?:too )?(?:expensive|costly|pricey|fancy)\b|\bnot (?:yet )?(?:fixed|final(?:i[sz]ed)?|confirmed|set in stone)\b/g;
 const NEGATIVE = /\b(?:no|not|never|without|skip|avoid|exclude|excluding|except|don'?t|doesn'?t|won'?t|can'?t|cannot|shouldn'?t|isn'?t|leave out|nothing)\b/;
 const CONDITIONAL = /\b(?:maybe|perhaps|might|eventually|someday|possibly|down the line|at some point|in (?:the )?future|phase (?:2|two)|later(?! than)|next year|once we|if (?:we|sales|things|it|there|budget|time|you|they|all))\b/;
 const UNSURE = /\b(?:not sure|unsure|don'?t know|not decided|undecided|no idea|what do you think|whatever you think)\b/;
 
+const TENTATIVE = /\b(?:thinking of|thinking about|hoping to|ideally|roughly|tentative(?:ly)?|flexible|not (?:yet )?(?:fixed|final(?:i[sz]ed)?|confirmed|set in stone))\b/;
+/** Words that show up when a message is in Hinglish. Fixed rules can't read it, so nothing in it is confirmed as a feature. */
+const HINGLISH = /\b(?:hai|hain|chahiye|chaiye|nahi|nahin|mujhe|hume|hamara|hamari|apni|apna|mera|meri|zyada|wala|wali|karna|bhai|mein|bhi|kya|kitna|dukaan|acchi|accha|banana hai|ke liye)\b/;
+
 const plain = (s: string) => fold(s).text;
 export const isUnsure = (s: string) => UNSURE.test(plain(s));
+export const isTentative = (s: string) => TENTATIVE.test(plain(s));
+export const isHinglish = (s: string) => HINGLISH.test(plain(s));
 export const isConditional = (s: string) => CONDITIONAL.test(plain(s));
 export const isNegative = (s: string) => NEGATIVE.test(plain(s).replace(NOT_REALLY_NEGATIVE, " "));
 
@@ -195,7 +201,7 @@ export function withoutVague(s: string): string {
 
 const MONTH = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 const EXACT_DATE = new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:${MONTH})\\b|\\b(?:${MONTH}) \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b|\\bend of (?:${MONTH})\\b|\\b(?:diwali|christmas|new year|eid|holi|easter|navratri|valentine'?s day)\\b`);
-const ANY_DATE = new RegExp(`\\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|tonight|weekend|(?:next|this|coming) (?:week|month|year)|(?:in|within) (?:\\d+|a|an|one|two|three|four|five|six|couple of|few|a few) (?:days?|weeks?|months?)|(?:by|before|in|until|early|mid|late) (?:${MONTH}))\\b`);
+const ANY_DATE = new RegExp(`\\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|tonight|weekend|(?:next|this|coming) (?:week|month|year)|(?:in|within) (?:\\d+|a|an|one|two|three|four|five|six|couple of|few|a few) (?:days?|weeks?|months?)|\\d+ (?:din|hafte|mahine)|(?:by|before|in|until|early|mid|late) (?:${MONTH}))\\b`);
 export const isExactDate = (s: string) => EXACT_DATE.test(plain(s));
 export const hasDate = (s: string) => isExactDate(s) || ANY_DATE.test(plain(s));
 export function dateWords(s: string): string {

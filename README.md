@@ -70,7 +70,7 @@ npm run dev                  # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm test` | 48 automated tests |
+| `npm test` | 53 automated tests |
 | `npm run check:gemini` | sends one sample to Gemini and prints the result |
 | `npm run eval` | scores basic mode on the sample requests |
 | `npm run eval -- gemini fresh` | scores Gemini on the newest set |

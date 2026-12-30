@@ -3,7 +3,7 @@
  * so the site always works. It understands less, and the interface says so.
  */
 import { ambiguous, AMBIGUOUS } from "./bank";
-import { clauses, hasAmount, hasDate, isConditional, isExcludedAt, isUnsure, sentences, vagueWords, type Span } from "./text";
+import { clauses, hasAmount, hasDate, isConditional, isExcludedAt, isHinglish, isTentative, isUnsure, sentences, vagueWords, type Span } from "./text";
 import type { Item, Project, RawChange, RawItem } from "./types";
 
 const THING = /\b(?:web ?site|micro ?site|web ?page|landing page|web ?app|mobile app|app|site|portfolio|page for|online (?:store|shop)|(?:store|shop) online|e-?commerce|store|dashboard|logo|blog|brochure|poster|banner|newsletter|video|menu design)\b/i;
@@ -11,9 +11,9 @@ const WANT = /\b(?:need|needs|want|wants|build|create|make|design|redesign|devel
 const CLIENT_GIVES = /\b(?:photos|pictures|images|text|copy|content|logo)\b.*\bcomes? from (?:us|our|my|me)\b|\bour \w+(?: \w+)? (?:will|can) (?:write|send|provide|take|supply|give)\b|\b(?:we|i)(?:'|’)?(?:ll| will| can| shall)?\s+(?:send|provide|supply|give|share|write|take|have|email|upload)\b|\b(?:photos|text|content|copy|logo|images|pictures)\b.*\b(?:from us|is ready|are ready|will be provided|already have)\b/i;
 const YOU_GIVE = /\byou\s+(?:write|provide|supply|take|create|make|find|handle|can write|should write)\b.*\b(?:text|content|copy|photos|images|pictures|logo)\b|\bneed (?:you|someone) to (?:write|take|supply)\b/i;
 const MATERIAL = /\b(?:photos?|photographs?|pictures?|pics?|images?|logo|videos?|text|copy|content|descriptions?|wording|menu|details|prices?|bios?)\b/i;
-const SHOW = /\b(?:show|shows|showing|display|include|includes|including|have|has|having|feature|featuring|list|listing|add|adding|let|lets|letting|allow|allows|enable|with|sell|see|view|find|download|search|filter|subscribe|upload|compare|read|watch|share|order|book|pay|contact)\b/i;
+const SHOW = /\b(?:show|shows|showing|display|include|includes|including|have|has|having|feature|featuring|list|listing|add|adding|let|lets|letting|allow|allows|enable|with|sell|see|view|find|download|search|filter|subscribe|upload|compare|read|watch|share|order|book|pay|contact|pick|choose|select)\b/i;
 const PAGES = /\b(?:\d+|one|two|three|four|five|six|seven|eight|single|few)[- ]pages?\b|\b(?:home|about|contact|services|gallery|pricing|faq|team|blog)(?: ?(?:,|and|&|\/) ?(?:home|about|contact|services|gallery|pricing|faq|team|blog))+(?: pages?)?\b|\b(?:about|contact|home|services|gallery) pages?\b/i;
-const BUDGET = /\b(?:budget|spend|afford|cost|price range|pay you|our limit)\b/i;
+const BUDGET = /\b(?:budget|spend|afford|cost|price range|pay you|our limit|expensive|costly|pricey|cheap|affordable|mehn?ga|mehenga|sasta)\b/i;
 const DONE = /\b(?:finished when|done when|ready when|complete when|success (?:is|means|looks)|happy when|know it'?s (?:done|finished|ready))\b/i;
 const ABOUT = /^(?:i|we|our [\w ]{2,24}?)(?:\s+(?:sell|run|own|are|am|teach|offer|started)|['’](?:m|re))\b/i;
 const FILLER = /^(?:hi|hello|hey|thanks?|thank you|please|cheers|regards|ok|okay|great|yes|no|no rush|no hurry)[\s,.!]*$/i;
@@ -42,6 +42,9 @@ export function readClause(source: string, c: Span): RawItem[] {
   const t = c.text;
   const base = { quote: t, question: "", owner: ownerOf(t) } as const;
   if (FILLER.test(t) && !hasAmount(t) && !hasDate(t)) return [];
+  const lacks = t.match(/\b(?:don['’]?t|do not) have (?:any |a |the |our )?(?:good |proper )?(photos?|pictures?|pics|images?|logo|videos?)\b/i);
+  if (lacks) return [{ ...base, category: "content", status: "unclear", owner: "unknown", text: `Who supplies the ${lacks[1].toLowerCase()}`, question: `You don’t have ${lacks[1].toLowerCase()} yet. Should I make or find ${/s$/i.test(lacks[1]) ? "them" : "one"}?` }];
+  if (/^(?:but |and )?(?:it|that|this|the date)(?:['’]s| is) (?:not |still )?(?:yet )?(?:fixed|final\w*|confirmed|flexible|tentative)[.!]?$/i.test(t)) return []; // Says how firm the date is. The source check reads it there.
   if (isExcludedAt(source, c.start, c.end) && !isUnsure(t)) return [{ ...base, category: "feature", status: "excluded", text: noNegative(t), owner: "unknown" }];
   if (isConditional(t)) return [{ ...base, category: "feature", status: "later", text: tidy(t).replace(/^(?:maybe|perhaps|possibly|eventually|might)\s+/i, "") }];
   if (DONE.test(t)) return [{ ...base, category: "done", status: "confirmed", text: tidy(t) }];
@@ -72,6 +75,9 @@ const NOUN_PHRASE = /^(?:(?:a|an|our|the|my|new|some)\s+)?(?:[\p{L}'’-]+\s*){1
 
 /** Reads one sentence. "Include my bio and a map": the second part takes its meaning from the first. */
 export function readSentence(source: string, s: Span): RawItem[] {
+  // "Pages: home, services, contact" is one list.
+  const named = s.text.match(/^(?:the )?(?:pages|sections)(?: (?:we )?(?:need|needed|required|are))?\s*[:\-–—]\s*(.{3,}?)[.!]?$/i);
+  if (named && !isExcludedAt(source, s.start, s.end)) return [{ category: "pages", status: "confirmed", text: named[1], quote: named[1], owner: "freelancer", question: "" }];
   const out: RawItem[] = [];
   const list = s.text.match(PAGE_LIST);
   const listAt = list ? { start: s.start + list.index!, end: s.start + list.index! + list[0].length } : null;
@@ -89,7 +95,7 @@ export function readSentence(source: string, s: Span): RawItem[] {
       c = { text: cut, start: c.start, end: c.start + cut.length };
     }
     const read = readClause(source, c);
-    if (!read.length && last && NOUN_PHRASE.test(c.text) && !FILLER.test(c.text) && ["feature", "content", "deliverable"].includes(last.category) && last.status === "confirmed") {
+    if (!read.length && last && !isHinglish(c.text) && NOUN_PHRASE.test(c.text) && !FILLER.test(c.text) && ["feature", "content", "deliverable"].includes(last.category) && last.status === "confirmed") {
       read.push({ ...last, category: last.category === "content" ? "content" : "feature", quote: c.text, text: tidy(c.text).replace(/^(?:a|an|the)\s+/i, "") });
     }
     out.push(...read);
@@ -110,7 +116,9 @@ export function basicAnalysis(source: string): RawItem[] {
       if (!out.some((i) => i.quote === c.text)) out.unshift({ category: "deliverable", status: "confirmed", text: tidy(c.text).replace(/^(?:a|an|the|our)\s+/i, ""), quote: c.text, owner: "freelancer", question: "" });
     }
   }
-  return out;
+  // "Budget is tight, around 20k" is one budget, not a known one and an open one.
+  const known = out.some((i) => i.category === "budget" && i.status === "confirmed");
+  return known ? out.filter((i) => !(i.category === "budget" && i.status === "unclear")) : out;
 }
 
 /* ---------- Replies ---------- */

@@ -126,6 +126,32 @@ describe("who writes the words", () => {
   });
 });
 
+describe("messy messages in basic mode", () => {
+  const read = (text: string) => project(text, basicAnalysis(text));
+  const one = (text: string, category: string) => read(text).items.filter((i) => i.category === category);
+  it("reads membership plans as something to show, not a login", () => {
+    expect(one("Need a gym website. People should see membership plans.", "feature").map((i) => i.status)).toEqual(["confirmed"]);
+  });
+  it("keeps a date open when the client says it can move", () => {
+    const d = one("We need a site. We were thinking of launching on 14 February but it's not fixed.", "deadline");
+    expect(d).toMatchObject([{ status: "unclear", text: "14 February" }]);
+    expect(read("We need a site. Launch on 14 February but it's not fixed.").items.some((i) => i.status === "excluded")).toBe(false);
+  });
+  it("doesn't confirm Hinglish it can't read", () => {
+    const p = read("Bhai mujhe ek website chahiye, zyada mehenga nahi, 15 din mein chahiye, photos hum denge");
+    expect(p.items.filter((i) => i.category === "feature" && i.status === "confirmed")).toEqual([]);
+    expect(p.items.filter((i) => ["budget", "deadline"].includes(i.category)).map((i) => i.status)).toEqual(["unclear", "unclear"]);
+    expect(p.uncovered).toEqual(["photos hum denge"]);
+  });
+  it("reads a page list, and missing photos as a question", () => {
+    expect(one("Need a website. Pages: home, services, team, contact.", "pages")).toMatchObject([{ status: "confirmed", quote: "home, services, team, contact" }]);
+    expect(one("Need a website. I dont have photos yet.", "content")).toMatchObject([{ status: "unclear" }]);
+  });
+  it("asks no page questions about a logo", () => {
+    expect(one("Need a logo for my cake business.", "pages")).toEqual([]);
+  });
+});
+
 describe("client answers and files", () => {
   const a: Answers = {
     ...EMPTY, name: "Asha", kind: "beauty", look: "hair-salon", goals: ["book", "prices"], goalNote: "See a simple gift card page", booking: "approve", parts: ["services", "contact"],

@@ -4,7 +4,7 @@
  * and it is "confirmed" only if the surrounding words agree.
  */
 import { ambiguous, NEEDS, type Need } from "./bank";
-import { capital, clauses, dateWords, hasAmount, inventedDetails, isConditional, isExactDate, isExcludedAt, isNegative, isUnsure, locate, overlap, sentenceAt, sentences, vagueWords, withoutVague } from "./text";
+import { capital, clauses, dateWords, hasAmount, inventedDetails, isConditional, isExactDate, isExcludedAt, isHinglish, isNegative, isTentative, isUnsure, locate, overlap, sentenceAt, sentences, vagueWords, withoutVague } from "./text";
 import type { Blocked, Change, Item, Project, RawChange, RawItem, Source } from "./types";
 
 export const newId = (p = "i") => p + Math.random().toString(36).slice(2, 9);
@@ -58,6 +58,10 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
     } else if (raw.category === "deadline" && !isExactDate(clause)) {
       status = "unclear";
       question = `Which exact date is “${dateWords(quote)}”?`;
+    } else if (raw.category === "deadline" && isTentative(sentence.text)) {
+      status = "unclear";
+      text = dateWords(quote);
+      question = `Is “${dateWords(quote)}” fixed, or can it move?`;
     } else if (raw.category === "budget" && !hasAmount(clause)) {
       status = "unclear";
       question = NEEDS.budget.question;
@@ -83,14 +87,18 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
 }
 
 const has = (items: Item[], test: (i: Item) => boolean) => items.some((i) => i.status !== "excluded" && i.status !== "later" && test(i));
+const VISITED = /\b(?:web ?\w*|micro ?site|\w*sites?|pages?|apps?|store|shop|e-?commerce|portfolio|blog|dashboard|platform|portal)\b/i;
 const IMAGEY = /\b(?:photos?|photographs?|pictures?|pics?|images?|logo|videos?|content|contents)\b/i;
 
 /** Adds what the message never mentions. Always "To be confirmed", never a guess. */
 export function missingItems(items: Item[]): Item[] {
   const out: Item[] = [];
   const add = (n: Need) => out.push(blankItem({ category: n.category, status: "missing", text: n.label, question: n.question }));
-  if (!has(items, (i) => i.category === "feature")) add(NEEDS.feature);
-  if (!has(items, (i) => i.category === "pages")) add(NEEDS.pages);
+  // A logo or a set of posts has no pages, so those questions are only asked for something people visit.
+  const jobs = items.filter((i) => i.category === "deliverable" && i.status !== "excluded" && i.status !== "later");
+  const visited = !jobs.length || jobs.some((i) => VISITED.test(i.quote + " " + i.text));
+  if (visited && !has(items, (i) => i.category === "feature")) add(NEEDS.feature);
+  if (visited && !has(items, (i) => i.category === "pages")) add(NEEDS.pages);
   const content = items.filter((i) => i.category === "content" && i.status !== "excluded" && i.status !== "later");
   // Writing the words is part of building the site, so only the photos are asked about.
   const images = content.some((i) => IMAGEY.test(i.quote + " " + i.text));
@@ -106,7 +114,9 @@ const GREETING = /^(?:hi|hello|hey|dear|thanks|thank you|many thanks|cheers|rega
 /** Sentences no item points at. Shown to the freelancer so nothing is lost silently. */
 export function uncoveredSentences(items: Item[], source: Source): string[] {
   const marks = items.filter((i) => i.sourceId === source.id && i.start !== null);
+  // One Hinglish sentence can hold several wishes, so each part is checked on its own.
   return sentences(source.text)
+    .flatMap((s) => (isHinglish(s.text) ? clauses(s) : [s]))
     .filter((s) => !GREETING.test(s.text) && !marks.some((i) => i.start! < s.end && i.end! > s.start))
     .map((s) => s.text);
 }
