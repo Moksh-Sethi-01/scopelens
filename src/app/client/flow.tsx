@@ -56,10 +56,16 @@ export function ClientFlow() {
       const d = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as { a: Answers; step: Step } | null;
       if (d?.a && typeof d.a.name === "string" && Array.isArray(d.a.goals)) {
         start = { ...start, ...d.a, supply: { ...EMPTY.supply, ...d.a.supply } };
-        if (!look && stepsFor(start).includes(d.step)) setStep(d.step);
+        // A draft from an older version may hold a business type or template that no longer exists.
+        const known = KINDS.some((k) => k.key === start.kind);
+        if (!known) start = { ...start, kind: null, look: null, goals: [], parts: [], done: [] };
+        else if (start.look && start.look !== "link" && start.look !== "any" && !templateById(start.look)) start = { ...start, look: null };
+        start = { ...start, goals: start.goals.filter((g) => goalsFor(start.kind).some((x) => x.key === g)) };
+        const order = stepsFor(start), stop = order.findIndex((x) => gap(x, start));
+        if (!look && order.includes(d.step)) setStep(stop >= 0 && order.indexOf(d.step) > stop ? order[stop] : d.step);
       }
     } catch {}
-    if (look) start = { ...start, kind: look.kind, look: look.id };
+    if (look) start = { ...start, ...changeKind(start, look.kind), look: look.id };
     setA(start);
     if (window.innerWidth < 700) setDevice("phone");
     setLoaded(true);
