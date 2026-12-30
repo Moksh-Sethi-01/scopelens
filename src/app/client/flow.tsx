@@ -151,7 +151,7 @@ export function ClientFlow() {
       <label className="vh" htmlFor="biz">Business or project name</label>
       <input id="biz" className="huge" value={a.name} maxLength={50} onChange={(e) => set({ name: e.target.value })} placeholder="Your business name" autoComplete="organization" />
       <h2>What kind of business is it?</h2>
-      <div className="picks">{KINDS.map((k) => pick(a.kind === k.key, () => set({ kind: k.key, look: a.look }), k.label, KIND_ICON[k.key]))}</div>
+      <div className="picks">{KINDS.map((k) => pick(a.kind === k.key, () => set({ kind: k.key, look: k.key !== a.kind && templateById(a.look) ? null : a.look }), k.label, KIND_ICON[k.key]))}</div>
     </>,
     look: () => <>
       {h1("Which site feels like yours?", "These are real, working websites. Open one to scroll through it with your name on it. Your freelancer uses it as a guide for the look only.")}
