@@ -15,7 +15,7 @@ const Glare = GlareHoverJs as unknown as Loose;
 const Spotlight = SpotlightCardJs as unknown as Loose;
 
 export function ClickSpark({ children }: { children: ReactNode }) {
-  return <Spark sparkColor="#7c6cff" sparkCount={10} sparkSize={16} sparkRadius={34} sparkWidth={3} shape="streak" style={{ height: "auto" }}>{children}</Spark>;
+  return <Spark sparkColor="#2f49f5" sparkCount={10} sparkSize={16} sparkRadius={34} sparkWidth={3} shape="streak" style={{ height: "auto" }}>{children}</Spark>;
 }
 export function DriftWall({ images, columns = 4, tile = 300, className }: { images: string[]; columns?: number; tile?: number; className?: string }) {
   return <Wall className={className} items={images.map((image) => ({ image, title: "" }))} columns={columns} tileWidth={tile} tileHeight={Math.round(tile * 0.625)} gap={18} radius={16} tilt={18} turn={-16} roll={5} speed={30} dim={1} fade={0.5} overlayColor="transparent" />;

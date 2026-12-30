@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/geist";
-import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { Backdrop } from "@/components/Backdrop";
 import { Curtain } from "@/components/Curtain";
@@ -11,11 +10,11 @@ export const metadata: Metadata = {
   title: { default: "ScopeLens: vague request in, clear brief out", template: "%s | ScopeLens" },
   description: "Paste a client’s message and get an editable brief, a checklist and the right questions. Or let the client build the brief on a real website.",
 };
-export const viewport: Viewport = { themeColor: "#08070f" };
+export const viewport: Viewport = { themeColor: "#f7f8fb" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" data-look="1" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Backdrop />

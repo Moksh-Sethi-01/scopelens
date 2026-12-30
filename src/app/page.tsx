@@ -37,9 +37,9 @@ export default function Home() {
         <h2>“No online shop for now” contains the words “online shop”</h2>
         <p className="lead">Copying words isn’t understanding. The AI only suggests, and every suggestion has to get past three checks.</p>
         <div className="gates">
-          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>The words must exist</h3><p>Code looks for each quote in the original message. No match, no entry: the item is blocked and you’re told.</p></SpotlightCard>
-          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>The meaning must agree</h3><p>Code reads the words around the quote for “no”, “maybe”, “later” and vague terms, and moves the item if the AI got it wrong.</p></SpotlightCard>
-          <SpotlightCard className="gate" surface="var(--card)" light="#7c6cff"><h3>You must accept it</h3><p>Open points stay “To be confirmed”. When the client replies, you see each change before and after. Nothing moves by itself.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#2f49f5"><h3>The words must exist</h3><p>Code looks for each quote in the original message. No match, no entry: the item is blocked and you’re told.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#2f49f5"><h3>The meaning must agree</h3><p>Code reads the words around the quote for “no”, “maybe”, “later” and vague terms, and moves the item if the AI got it wrong.</p></SpotlightCard>
+          <SpotlightCard className="gate" surface="var(--card)" light="#2f49f5"><h3>You must accept it</h3><p>Open points stay “To be confirmed”. When the client replies, you see each change before and after. Nothing moves by itself.</p></SpotlightCard>
         </div>
       </section>
 
@@ -53,7 +53,7 @@ export default function Home() {
           <li><b>If the AI is off or fails:</b> ScopeLens switches to basic mode, which uses fixed rules, and says so on the page.</li>
           <li><b>Limits:</b> the AI and the rules can both misread a message. A person should always check the brief.</li>
         </ul>
-        <p className="small">Website templates by <a href="https://8b.com" rel="noreferrer" target="_blank">8B</a>, MIT licence, with photos from Unsplash (<a href="/templates/CREDITS.md">full credits</a>). DriftWall, ElasticSlider, ClickSpark, GlareHover and SpotlightCard are from React Bits. Built with Next.js, Motion, Zod, Lucide icons and the Gemini API. ChatGPT and Claude helped plan and build this project.</p>
+        <p className="small">Website templates by <a href="https://8b.com" rel="noreferrer" target="_blank">8B</a>, MIT licence, with photos from Unsplash (<a href="/templates/CREDITS.md">full credits</a>). SideRays, DriftWall, ElasticSlider, ClickSpark, GlareHover and SpotlightCard are from React Bits. Built with Next.js, Motion, Zod, Lucide icons and the Gemini API. ChatGPT and Claude helped plan and build this project.</p>
       </section>
     </div>
   );

@@ -113,5 +113,5 @@ Messages go to this site's server and, when a key is set, to Google's Gemini. On
 
 - ChatGPT and Claude were used to plan the project. Claude wrote much of the code in this repository, working from the Round 1 plan.
 - Website templates by [8B](https://8b.com), MIT licence. Each folder in `public/templates` keeps its licence and the author's notice and footer credit. Photos are from Unsplash, listed in `public/templates/CREDITS.md`.
-- [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons Clause (licence in `src/components/reactbits`): DriftWall on the home page, ElasticSlider for the budget, ClickSpark in the client steps, GlareHover on the templates and SpotlightCard on the three checks. The default icons were removed from ElasticSlider.
-- Icons: Lucide (ISC). Fonts: Gabarito and Onest, through Fontsource, under the SIL Open Font License.
+- [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons Clause (licence in `src/components/reactbits`): SideRays behind every page, DriftWall on the home page, ElasticSlider for the budget, ClickSpark in the client steps, GlareHover on the templates and SpotlightCard on the three checks. The default icons were removed from ElasticSlider.
+- Icons: Lucide (ISC). Font: Geist, through Fontsource, under the SIL Open Font License.
