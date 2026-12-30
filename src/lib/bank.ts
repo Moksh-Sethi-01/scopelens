@@ -21,11 +21,9 @@ export const ambiguous = (s: string): Ambiguous | undefined => AMBIGUOUS.find((a
 
 /** What a freelancer needs before quoting. Code adds these when the message is silent. */
 export type Need = { category: Category; label: string; question: string };
-export const NEEDS: Record<"pages" | "text" | "images" | "both" | "deadline" | "budget" | "done" | "feature", Need> = {
+export const NEEDS: Record<"pages" | "images" | "deadline" | "budget" | "done" | "feature", Need> = {
   feature: { category: "feature", label: "What visitors should be able to do", question: "What should visitors be able to do on it?" },
   pages: { category: "pages", label: "Page list", question: "Which pages or sections do you need?" },
-  both: { category: "content", label: "Who supplies the text and photos", question: "Who will supply the text and photos?" },
-  text: { category: "content", label: "Who writes the text", question: "Who will write the text?" },
   images: { category: "content", label: "Who supplies the photos", question: "Who will supply the photos?" },
   deadline: { category: "deadline", label: "Finish date", question: "What date do you need this finished by?" },
   budget: { category: "budget", label: "Budget", question: "What budget range should I plan around?" },

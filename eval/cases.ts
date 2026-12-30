@@ -16,7 +16,7 @@ export type Case = {
 };
 
 export const CASES: Case[] = [
-  { id: "salon", set: "tune", text: "We need a website for our salon. Show our services and prices, and let people book. Keep it simple. We'll send photos. No online shop for now.", expect: [["website", "confirmed"], ["services and prices", "confirmed"], ["book", "unclear"], ["simple", "unclear"], ["photos", "confirmed"], ["online shop", "excluded"]], missing: ["pages", "deadline", "budget", "done", "content"] },
+  { id: "salon", set: "tune", text: "We need a website for our salon. Show our services and prices, and let people book. Keep it simple. We'll send photos. No online shop for now.", expect: [["website", "confirmed"], ["services and prices", "confirmed"], ["book", "unclear"], ["simple", "unclear"], ["photos", "confirmed"], ["online shop", "excluded"]], missing: ["pages", "deadline", "budget", "done"], notMissing: ["content"] },
   { id: "one-line", set: "tune", text: "Build a modern website quickly.", expect: [["website", "confirmed"], ["modern", "unclear"], ["quickly", "unclear"]], missing: ["feature", "pages", "budget", "done", "content"] },
   { id: "club", set: "tune", text: "Need a site for our running club. No checkout at launch. Maybe add Stripe later if sales grow. Make it fast. Launch by Friday.", expect: [["site", "confirmed"], ["checkout", "excluded"], ["Stripe", "later"], ["fast", "unclear"], ["Friday", "unclear"]], missing: ["pages", "budget", "done"] },
   { id: "cafe", set: "tune", text: "Hi! We run a small café and want a website. Show our menu, no online orders. Make updates easy. Budget is around ₹25,000 and we'd like it live by 15 March.", expect: [["website", "confirmed"], ["our menu", "confirmed"], ["online orders", "excluded"], ["updates easy", "unclear"], ["₹25,000", "confirmed"], ["15 March", "confirmed"]], missing: ["pages", "done"], notMissing: ["budget", "deadline"] },
@@ -38,7 +38,7 @@ export const CASES: Case[] = [
 export type ReplyCase = { id: string; brief: string; reply: string; expect: { phrase: string; kind: "answer" | "change" | "new"; category?: Category }[] };
 export const REPLIES: ReplyCase[] = [
   { id: "salon-reply", brief: "salon", reply: "We want to approve each booking. Simple means a customer can ask for a slot in under a minute. Launch by 15 March. Can you run our Instagram too?", expect: [{ phrase: "approve each booking", kind: "answer", category: "feature" }, { phrase: "Simple means", kind: "answer", category: "style" }, { phrase: "15 March", kind: "answer", category: "deadline" }, { phrase: "Instagram", kind: "new" }] },
-  { id: "cafe-reply", brief: "cafe", reply: "We'll email you a PDF of the menu every Monday. Can we also add online orders?", expect: [{ phrase: "PDF", kind: "answer" }, { phrase: "online orders", kind: "change" }] },
+  { id: "cafe-reply", brief: "cafe", reply: "We'll email you a PDF of the menu every Monday. Can we also add online orders?", expect: [{ phrase: "PDF", kind: "new" }, { phrase: "online orders", kind: "change" }] },
   { id: "club-reply", brief: "club", reply: "Our budget is £600. Friday means 9 January. We need home, events and join pages.", expect: [{ phrase: "£600", kind: "answer", category: "budget" }, { phrase: "9 January", kind: "answer", category: "deadline" }, { phrase: "join pages", kind: "answer", category: "pages" }] },
 ];
 

@@ -111,10 +111,25 @@ describe("client replies", () => {
   });
 });
 
+describe("who writes the words", () => {
+  it("never asks who writes the text, only who has the photos", () => {
+    const some = project("We need a website for our salon. We'll send photos.", [raw({ category: "content", text: "Send photos", quote: "We'll send photos", owner: "client" })]);
+    expect(some.items.filter((i) => i.status === "missing" && i.category === "content")).toEqual([]);
+    const none = project("We need a website for our salon.", []);
+    expect(none.items.filter((i) => i.status === "missing" && i.category === "content").map((i) => i.text)).toEqual(["Who supplies the photos"]);
+  });
+  it("doesn't call it extra work when the client offers the text", () => {
+    const p = project("We need a website for our salon. We'll send photos.", [raw({ category: "content", text: "Send photos", quote: "We'll send photos", owner: "client" })]);
+    const text = "We'll send you the menu text.";
+    const reply = { id: "r9", kind: "reply" as const, label: "Reply", text };
+    expect(checkChanges(basicReply(p, text), p, reply).changes[0]).toMatchObject({ kind: "new", warning: "", next: { owner: "client", category: "content" } });
+  });
+});
+
 describe("client answers and files", () => {
   const a: Answers = {
     ...EMPTY, name: "Asha", kind: "beauty", look: "hair-salon", goals: ["book", "prices"], goalNote: "See a simple gift card page", booking: "approve", parts: ["services", "contact"],
-    avoid: "No online shop", supply: { text: "us", photos: "them", logo: "unsure" }, budget: 25000, date: "2027-03-15", doneOpen: true,
+    avoid: "No online shop", supply: { photos: "them", logo: "unsure" }, budget: 25000, date: "2027-03-15", doneOpen: true,
   };
   const p = projectFromClient(a);
   const find = (f: (i: (typeof p.items)[number]) => boolean) => p.items.find(f)!;

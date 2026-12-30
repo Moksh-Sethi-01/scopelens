@@ -138,7 +138,7 @@ export function Workspace() {
     try {
       const asked = project.asked.length ? project.asked : questions(project).now.map((i) => i.id);
       const r = await post<Omit<Reply, "decisions">>("/api/reply", { project: { ...project, asked }, reply: replyText });
-      setReply({ ...r, decisions: Object.fromEntries(r.changes.filter((c) => c.kind === "new").map((c) => [c.id, "hold"])) });
+      setReply({ ...r, decisions: Object.fromEntries(r.changes.filter((c) => c.kind === "new" && c.warning).map((c) => [c.id, "hold"])) });
     } catch (e) {
       setError((e as Error).message);
     } finally {

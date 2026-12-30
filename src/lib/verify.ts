@@ -83,7 +83,6 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
 }
 
 const has = (items: Item[], test: (i: Item) => boolean) => items.some((i) => i.status !== "excluded" && i.status !== "later" && test(i));
-const TEXTY = /\b(?:text|texts|copy|content|contents|words?|wording|descriptions?|write|writes|writing|menu|bio|articles?)\b/i;
 const IMAGEY = /\b(?:photos?|photographs?|pictures?|pics?|images?|logo|videos?|content|contents)\b/i;
 
 /** Adds what the message never mentions. Always "To be confirmed", never a guess. */
@@ -93,11 +92,9 @@ export function missingItems(items: Item[]): Item[] {
   if (!has(items, (i) => i.category === "feature")) add(NEEDS.feature);
   if (!has(items, (i) => i.category === "pages")) add(NEEDS.pages);
   const content = items.filter((i) => i.category === "content" && i.status !== "excluded" && i.status !== "later");
-  const text = content.some((i) => TEXTY.test(i.quote + " " + i.text));
+  // Writing the words is part of building the site, so only the photos are asked about.
   const images = content.some((i) => IMAGEY.test(i.quote + " " + i.text));
-  if (!text && !images) add(NEEDS.both);
-  else if (!text) add(NEEDS.text);
-  else if (!images) add(NEEDS.images);
+  if (!images) add(NEEDS.images);
   if (!has(items, (i) => i.category === "deadline")) add(NEEDS.deadline);
   if (!has(items, (i) => i.category === "budget")) add(NEEDS.budget);
   if (!has(items, (i) => i.category === "done" || i.check !== "")) add(NEEDS.done);
@@ -160,7 +157,10 @@ export function checkChanges(raw: RawChange[], project: Project, source: Source)
     if (!target && ruledOut) target = ruledOut;
     let kind: Change["kind"] = !target ? "new" : isOpen(target) ? "answer" : "change";
     let warning = "";
-    if (kind === "new") warning = "New request, outside the current scope.";
+    // The client handing something over ("we'll send the menu") is help, not extra work.
+    const supplied = kind === "new" && !asking && next.category === "content" && next.owner === "client";
+    if (supplied) warning = "";
+    else if (kind === "new") warning = "New request, outside the current scope.";
     else if (target!.status === "excluded" && next.status !== "excluded") warning = "The client ruled this out earlier. Accepting it changes the agreed scope.";
     else if (kind === "change") warning = "This replaces something already in the brief.";
     if (kind === "new" && asking && next.status === "confirmed") next = { ...next, note: "Asked for in a reply." };

@@ -67,7 +67,6 @@ export const partsFor = (kind: Kind | null): { key: Part; label: string }[] =>
 
 export type Supply = "us" | "them" | "unsure";
 export const SUPPLY = [
-  { key: "text", label: "The text", us: "The text for the site", them: "Write the text", ask: NEEDS.text.question },
   { key: "photos", label: "The photos", us: "The photos", them: "Find or take the photos", ask: NEEDS.images.question },
   { key: "logo", label: "A logo", us: "The logo", them: "Design a logo", ask: "Do you already have a logo, or does one need designing?" },
 ] as const;
@@ -116,7 +115,7 @@ export type Answers = {
 };
 export const EMPTY: Answers = {
   name: "", kind: null, look: null, link: "", linkNote: "", goals: [], goalNote: "", booking: null, bookingNote: "", buy: null, loginNote: "",
-  parts: [], partNote: "", avoid: "", supply: { text: null, photos: null, logo: null }, currency: "INR", budget: null, budgetOpen: false,
+  parts: [], partNote: "", avoid: "", supply: { photos: null, logo: null }, currency: "INR", budget: null, budgetOpen: false,
   date: "", dateOpen: false, done: [], doneNote: "", doneOpen: false, extra: [],
 };
 
@@ -277,7 +276,7 @@ export function summary(a: Answers): Answer[] {
   return [
     { key: "purpose", question: "What should visitors be able to do?", answer: by((i) => i.category === "feature" && i.status === "confirmed") },
     { key: "pages", question: "What must the website show?", answer: by((i) => i.category === "pages") },
-    { key: "content", question: "Who supplies the text, photos and logo?", answer: by((i) => i.category === "content" || i.category === "deliverable") },
+    { key: "content", question: "Who supplies the photos and logo?", answer: by((i) => i.category === "content" || i.category === "deliverable") },
     { key: "done", question: "How will you know it is ready?", answer: by((i) => i.category === "done") },
     { key: "open", question: "Already marked as open, so don’t ask again", answer: by((i) => i.status === "unclear" || i.status === "missing") },
   ];

@@ -22,7 +22,7 @@ export default function Home() {
       <section className="band sky">
         <h2>Tap any phrase to see what happens to it</h2>
         <HeroDemo />
-        <p className="after">It also spots what was never mentioned: the pages, who writes the text, the date, the budget and what “finished” means. <Link href="/freelancer?sample=1">Open this message in ScopeLens</Link></p>
+        <p className="after">It also spots what was never mentioned: the pages, the date, the budget and what “finished” means. <Link href="/freelancer?sample=1">Open this message in ScopeLens</Link></p>
       </section>
 
       <section className="band lilac">
