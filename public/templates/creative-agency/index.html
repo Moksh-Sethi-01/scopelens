@@ -1239,7 +1239,7 @@ if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAni
   function collect() {
     // Names drawn letter by letter or as one word: replace the whole element.
     document.querySelectorAll("a,span,p,div,h1,h2,strong,b").forEach(function (el) {
-      if (el.childElementCount && el.childElementCount < 40 && !el.querySelector("img,svg,picture,video") && full.indexOf(squash(el.textContent)) > -1 && !seen.some(function (s) { return s.el && s.el.contains(el); })) seen.push({ el: el, html: el.innerHTML, was: el.textContent });
+      if (el.childElementCount && el.childElementCount < 40 && !el.querySelector(el.tagName === "H1" ? "svg,video" : "img,svg,picture,video") && full.indexOf(squash(el.textContent)) > -1 && !seen.some(function (s) { return s.el && s.el.contains(el); })) seen.push({ el: el, html: el.innerHTML, was: el.textContent });
     });
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) {
@@ -1265,15 +1265,25 @@ if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAni
     current = name;
     seen.forEach(function (s) {
       if (s.el) {
-        if (name) { s.el.textContent = name; if (parseFloat(getComputedStyle(s.el).fontSize) < 30) s.el.style.fontWeight = 700; } else { s.el.innerHTML = s.html; s.el.style.fontWeight = ""; }
-        fit(s.el, s.was, name);
+        // The size often sits on the letters inside, so read it from there before they go.
+        s.el.innerHTML = s.html;
+        s.el.style.fontSize = s.el.style.fontWeight = "";
+        if (name) {
+          var own = parseFloat(getComputedStyle(s.el).fontSize), big = own;
+          s.el.querySelectorAll("*").forEach(function (c) { big = Math.max(big, parseFloat(getComputedStyle(c).fontSize) || 0); });
+          s.el.textContent = name;
+          if (big > own) s.el.style.fontSize = big + "px";
+          if (big < 30) s.el.style.fontWeight = 700;
+          var ratio = squash(s.was).length / name.length;
+          if (big > 44 && ratio < 1) s.el.style.fontSize = Math.max(28, big * ratio * 0.96) + "px";
+        }
       } else if (!name) { s.node.data = s.text; if (s.whole) fit(s.node.parentElement, s.text, ""); }
       else if (s.mail) s.node.data = s.text.replace(/\S+@\S+\.example/g, "your email");
       else if (s.whole) { s.node.data = name; fit(s.node.parentElement, s.text, name); }
       else s.node.data = s.text.replace(word, function (_, a) { return a + name; });
     });
   }
-  var wait;
+  var wait, landing;
   window.addEventListener("resize", function () { clearTimeout(wait); wait = setTimeout(function () { if (current) rename(current); }, 200); });
   function parts(keep) {
     Object.keys(sections).forEach(function (k) { sections[k].forEach(function (el) { el.style.display = keep && keep.indexOf(k) < 0 ? "none" : ""; }); });
@@ -1282,7 +1292,11 @@ if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAni
   function show(k) {
     if (k !== "top" && !(sections[k] || []).length) return;
     var el = k === "top" ? null : (sections[k] || [])[0];
-    window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY - 40 : 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    var go = function (how) { window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY - 40 : 0, behavior: how }); };
+    go(matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+    // Photos and pinned scenes can change the page's height on the way there, so land exactly once it settles.
+    clearTimeout(landing);
+    landing = setTimeout(function () { if (el && Math.abs(el.getBoundingClientRect().top - 40) > 60) go("auto"); }, 1100);
   }
   window.addEventListener("message", function (e) {
     if (e.source !== window.parent || !e.data || e.data.scopelens !== 1) return;

@@ -27,7 +27,7 @@ export default function Home() {
 
       <section className="band lilac">
         <h2>Clients point at a real website instead of guessing at words</h2>
-        <p className="lead">{TEMPLATES.length} working sites, each with your client’s own business name on it. They choose a look, tap the parts they need, try booking both ways, and the brief writes itself.</p>
+        <p className="lead">{TEMPLATES.length} working sites, sorted by trade, each with your client’s own business name on it. They choose a look, tap the parts they need, try booking both ways, and the brief writes itself.</p>
         <div className="wall">{FRONT.map((id) => { const t = templateById(id)!; return (
           <GlareHover key={id}><Link className="tcard" href={`/client?look=${id}`}><TemplateVideo id={id} /><span className="tcard-say"><b>{t.what}</b><span>{t.mood}</span></span></Link></GlareHover>); })}</div>
         <div className="acts"><Link className="btn big" href="/client">Try it with your business name</Link></div>

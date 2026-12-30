@@ -25,7 +25,7 @@ for (const t of TEMPLATES) {
   writeFileSync(join(out, "index.html"), html);
   cpSync(join(src, "LICENSE"), join(out, "LICENSE.txt"));
   execFileSync("convert", [join(src, "previews/desktop.png"), "-resize", "960x", "-quality", "80", join(out, "poster.webp")]);
-  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(src, "previews/scroll.gif"), "-movflags", "+faststart", "-pix_fmt", "yuv420p", "-vf", "scale=600:-2", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-an", join(out, "scroll.mp4")]);
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(src, "previews/scroll.gif"), "-movflags", "+faststart", "-pix_fmt", "yuv420p", "-vf", "scale=600:-2", "-c:v", "libx264", "-crf", "30", "-preset", "veryfast", "-an", join(out, "scroll.mp4")]);
   credits += `\n## ${t.name} (${t.id})\n\nTemplate: https://8b.com/templates/${t.slug}/ (MIT, copyright 8B)\n\n${readFileSync(join(src, "CREDITS.md"), "utf8").replace(/^# .*$/m, "").replace(/^## /gm, "### ").trim()}\n`;
 }
 writeFileSync("public/templates/CREDITS.md", credits);

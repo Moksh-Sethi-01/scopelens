@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { basicAnalysis, basicReply } from "../src/lib/basic";
 import { briefText, checklist, questions } from "../src/lib/brief";
-import { EMPTY, gap, projectFromClient, stepsFor, type Answers } from "../src/lib/client-flow";
+import { changeKind, EMPTY, gap, goalsFor, partsFor, projectFromClient, stepsFor, type Answers } from "../src/lib/client-flow";
+import { KINDS, templatesFor, TEMPLATES } from "../src/lib/templates";
 import { ProjectSchema, type Project, type RawChange, type RawItem, type Source } from "../src/lib/types";
 import { applyChanges, checkAnalysis, checkChanges, recheckFile } from "../src/lib/verify";
 
@@ -139,6 +140,23 @@ describe("client answers and files", () => {
   it("adds no feature for the chosen template", () => {
     const look = p.items.filter((i) => i.ref);
     expect(look.map((i) => i.category)).toEqual(["style"]);
+  });
+  it("shows each trade only its own templates, goals and parts", () => {
+    for (const { key } of KINDS) {
+      expect(templatesFor(key).length, key).toBeGreaterThan(1);
+      expect(templatesFor(key).every((t) => t.kind === key)).toBe(true);
+      const goals = goalsFor(key), parts = partsFor(key).map((x) => x.key);
+      expect(new Set(goals.map((g) => g.key)).size, key).toBe(goals.length);
+      for (const g of goals) if (g.part !== "top" && key !== "other") expect(parts, `${key} ${g.key}`).toContain(g.part);
+    }
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
+  });
+  it("drops answers that make no sense after a change of trade", () => {
+    const next = { ...a, ...changeKind({ ...a, goals: ["book", "prices", "buy"], buy: "online" }, "shop") };
+    expect(next).toMatchObject({ kind: "shop", look: null, goals: ["prices", "buy"], booking: null });
+  });
+  it("never asks a client how messages should reach them", () => {
+    expect(stepsFor({ ...EMPTY, kind: "home", goals: ["ask"] })).not.toContain("how");
   });
   it("gives every line its own id", () => {
     expect(new Set(p.items.map((i) => i.id)).size).toBe(p.items.length);

@@ -16,7 +16,7 @@ Built by **Team Solomancer** (Moksh Sethi, solo) for the CodeOfDuty Hackathon by
 
 **Freelancer:** paste one message; original and draft side by side; editable items; copyable brief, checklist and ranked questions; client replies shown as before and after; undo; print; save and open files; sorting by hand.
 
-**Client:** a guided brief where every step needs an answer, and "I'm not sure" is an answer you choose rather than a blank. It has 26 real website templates that run live with the client's own business name, sections that appear and disappear as the client picks them, two booking options that really work, a budget slider, a calendar, line-by-line approval, and sharing by copy, WhatsApp or file.
+**Client:** a guided brief that shows each trade only its own templates and questions (a restaurant sees "Reserve a table" and "See the menu"). Every step needs an answer, and "I'm not sure" is an answer you choose rather than a blank. It has 72 real website templates, sorted by trade, that run live with the client's own business name, sections that appear and disappear as the client picks them, two booking options that really work, a budget slider, a calendar, line-by-line approval, and sharing by copy, WhatsApp or file.
 
 ## How it works
 
@@ -69,7 +69,7 @@ npm run dev                  # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm test` | 43 automated tests |
+| `npm test` | 46 automated tests |
 | `npm run check:gemini` | sends one sample to Gemini and prints the result |
 | `npm run eval` | scores basic mode on the sample requests |
 | `npm run eval -- gemini fresh` | scores Gemini on the newest set |

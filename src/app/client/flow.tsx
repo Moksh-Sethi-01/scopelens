@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Bed, Briefcase, CalendarCheck, Check, Dumbbell, GraduationCap, Images, KeyRound, MapPin, Megaphone, MessageCircle, Palette, Scissors, ShoppingBag, Tag, Utensils, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bed, CalendarCheck, Car, Check, Coffee, Dumbbell, GraduationCap, Images, KeyRound, MapPin, Megaphone, MessageCircle, Palette, PawPrint, Scale, Scissors, Shapes, Shirt, ShoppingBag, Stethoscope, Store, Tag, Ticket, Utensils, Wrench, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -11,16 +11,15 @@ import { Devices, Sheet } from "@/components/Sheet";
 import { SitePreview } from "@/components/SitePreview";
 import { TemplateCard } from "@/components/TemplateCard";
 import { briefText, display } from "@/lib/brief";
-import { CURRENCIES, EMPTY, gap, GOALS, HOW, longDate, money, PARTS, projectFromClient, STEP_NAMES, stepsFor, STOPS, summary, SUPPLY, type Answers, type Currency, type FollowUp, type GoalKey, type Step } from "@/lib/client-flow";
+import { changeKind, CURRENCIES, EMPTY, gap, goalsFor, longDate, money, partsFor, PAY, projectFromClient, STEP_NAMES, stepsFor, STOPS, summary, SUPPLY, type Answers, type Currency, type FollowUp, type GoalKey, type Step } from "@/lib/client-flow";
 import { download, loadSaved, save } from "@/lib/store";
-import { KINDS, templateById, templateCode, templatePage, TEMPLATES, type Kind, type Part } from "@/lib/templates";
+import { KINDS, templateById, templateCode, templatePage, TEMPLATES, templatesFor, type Kind, type Part } from "@/lib/templates";
 import type { Item, Project } from "@/lib/types";
 
 const DRAFT = "scopelens.client.v1";
 const GROUND: Record<Step, string> = { start: "#ffd23f", look: "#ccb6ff", goals: "#8ce5b4", how: "#9bd5ff", parts: "#ffa892", supply: "#ffd23f", money: "#8ce5b4", date: "#9bd5ff", finish: "#ccb6ff", review: "#ffd23f" };
-const KIND_ICON: Record<Kind, LucideIcon> = { beauty: Scissors, food: Utensils, shop: ShoppingBag, fitness: Dumbbell, creative: Palette, classes: GraduationCap, events: Bed, services: Briefcase };
+const KIND_ICON: Record<Kind, LucideIcon> = { beauty: Scissors, cafe: Coffee, restaurant: Utensils, shop: Store, fashion: Shirt, fitness: Dumbbell, classes: GraduationCap, health: Stethoscope, creative: Palette, home: Wrench, cars: Car, travel: Bed, events: Ticket, pets: PawPrint, finance: Scale, other: Shapes };
 const GOAL_ICON: Record<GoalKey, LucideIcon> = { book: CalendarCheck, ask: MessageCircle, prices: Tag, see: Images, buy: ShoppingBag, find: MapPin, news: Megaphone, login: KeyRound };
-const GOAL_PART: Record<GoalKey, Part | "top"> = { book: "contact", ask: "contact", prices: "prices", see: "work", buy: "shop", find: "contact", news: "news", login: "top" };
 
 function guessCurrency(): Currency {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
@@ -41,7 +40,6 @@ export function ClientFlow() {
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [sheet, setSheet] = useState(false);
   const [tryOn, setTryOn] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
   const [approved, setApproved] = useState<Record<string, boolean>>({});
   const [thinking, setThinking] = useState(false);
   const [replace, setReplace] = useState(false);
@@ -116,11 +114,10 @@ export function ClientFlow() {
 
   const picked = templateById(a.look);
   const shown = picked ?? TEMPLATES.find((t) => t.kind === a.kind) ?? TEMPLATES[0];
-  const lacking = picked ? PARTS.filter((p) => a.parts.includes(p.key) && !picked.parts[p.key]) : [];
+  const lacking = picked ? partsFor(a.kind).filter((p) => a.parts.includes(p.key) && !picked.parts[p.key]) : [];
   const keep = a.parts.length ? [...a.parts, "contact"] : null;
-  // Their own trade first, then others whose mood might suit them.
-  const list = [...TEMPLATES].sort((x, y) => Number(y.kind === a.kind) - Number(x.kind === a.kind)).slice(0, all ? undefined : 6);
-  const chosenElsewhere = picked && !list.includes(picked) ? picked : null;
+  const list = templatesFor(a.kind);
+  const goals = goalsFor(a.kind);
   const trying = templateById(tryOn);
 
   const again = () => {
@@ -151,38 +148,38 @@ export function ClientFlow() {
       <label className="vh" htmlFor="biz">Business or project name</label>
       <input id="biz" className="huge" value={a.name} maxLength={50} onChange={(e) => set({ name: e.target.value })} placeholder="Your business name" autoComplete="organization" />
       <h2>What kind of business is it?</h2>
-      <div className="picks">{KINDS.map((k) => pick(a.kind === k.key, () => set({ kind: k.key, look: k.key !== a.kind && templateById(a.look) ? null : a.look }), k.label, KIND_ICON[k.key]))}</div>
+      <div className="blocks">{KINDS.map((k) => pick(a.kind === k.key, () => set(changeKind(a, k.key)), k.label, KIND_ICON[k.key]))}</div>
     </>,
     look: () => <>
-      {h1("Which site feels like yours?", "These are real, working websites. Open one to scroll through it with your name on it. Your freelancer uses it as a guide for the look only.")}
-      <div className="wall">{[...(chosenElsewhere ? [chosenElsewhere] : []), ...list].map((t) => <TemplateCard key={t.id} t={t} chosen={a.look === t.id} onOpen={() => { setDevice(window.innerWidth < 700 ? "phone" : "desktop"); setTryOn(t.id); }} />)}</div>
-      <div className="acts">{!all && <button type="button" className="btn ghost" onClick={() => setAll(true)}>Show all {TEMPLATES.length} sites</button>}<button type="button" className="btn ghost" aria-pressed={a.look === "link"} onClick={() => set({ look: a.look === "link" ? null : "link" })}>I have my own link</button>{unsure(a.look === "any", () => set({ look: a.look === "any" ? null : "any" }), "I don’t mind the look")}</div>
+      {h1("Which site feels like yours?", `Real, working websites${a.kind === "other" ? "" : ", all made for your kind of business"}. Open one to scroll through it with your name on it. It guides the look only.`)}
+      <div className="wall">{list.map((t) => <TemplateCard key={t.id} t={t} chosen={a.look === t.id} onOpen={() => { setDevice(window.innerWidth < 700 ? "phone" : "desktop"); setTryOn(t.id); }} />)}</div>
+      <div className="acts"><button type="button" className="btn ghost" aria-pressed={a.look === "link"} onClick={() => set({ look: a.look === "link" ? null : "link" })}>I have my own link</button>{unsure(a.look === "any", () => set({ look: a.look === "any" ? null : "any" }), "I don’t mind the look")}</div>
       {a.look === "link" && <div className="own"><label htmlFor="lk">Paste the site you like</label><input id="lk" inputMode="url" value={a.link} maxLength={300} onChange={(e) => set({ link: e.target.value })} placeholder="example.com" /><label htmlFor="lkn">What do you like about it?</label><input id="lkn" value={a.linkNote} maxLength={300} onChange={(e) => set({ linkNote: e.target.value })} placeholder="The big photos, the colours" /></div>}
     </>,
     goals: () => <>
-      {h1("What should people do on your site?", "Pick everything you need on day one.")}
-      <div className="picks">{GOALS.map((g) => pick(a.goals.includes(g.key), () => {
-        const goals = has(a.goals, g.key);
-        set({ goals, done: a.done.filter((d) => GOALS.find((x) => x.done === d) === undefined || goals.some((k) => GOALS.find((x) => x.key === k)!.done === d)), ...(goals.includes(g.key) ? {} : g.key === "book" ? { booking: null, bookingNote: "" } : g.key === "buy" ? { buy: null } : g.key === "ask" ? { ask: null } : g.key === "login" ? { loginNote: "" } : {}) });
-        if (goals.includes(g.key)) setShow({ part: GOAL_PART[g.key], n: Date.now() });
+      {h1("What can customers do on your site?", "Pick everything you need on day one.")}
+      <div className="picks">{goals.map((g) => pick(a.goals.includes(g.key), () => {
+        const next = has(a.goals, g.key);
+        set({ goals: next, done: a.done.filter((d) => d !== g.done), ...(next.includes(g.key) ? {} : g.key === "book" ? { booking: null, bookingNote: "" } : g.key === "buy" ? { buy: null } : g.key === "login" ? { loginNote: "" } : {}) });
+        if (next.includes(g.key)) setShow({ part: g.part, n: Date.now() });
       }, g.label, GOAL_ICON[g.key]))}</div>
       <label htmlFor="gn">Something else? Say it your way</label>
       <textarea id="gn" rows={2} maxLength={400} value={a.goalNote} onChange={(e) => set({ goalNote: e.target.value })} />
     </>,
     how: () => <>
-      {h1("How should that work?", "Each of these can be built in more than one way, and the price can change with it.")}
-      {a.goals.includes("book") && <section className="how"><h2>Booking: try both, then choose</h2>
-        <BookingPreview kind={a.kind ?? "beauty"} chosen={a.booking === "approve" || a.booking === "instant" ? a.booking : null} onChoose={(m) => set({ booking: m })} />
-        <div className="acts"><button type="button" className="btn ghost" aria-pressed={a.booking === "other"} onClick={() => set({ booking: "other" })}>It works another way</button>{unsure(a.booking === "unsure", () => set({ booking: "unsure" }), "I’m not sure yet")}</div>
-        {a.booking === "other" && <><label htmlFor="bn">How should it work?</label><textarea id="bn" rows={2} maxLength={400} value={a.bookingNote} onChange={(e) => set({ bookingNote: e.target.value })} /></>}
+      {h1("Be your own customer", "This is what your customers would use on your site. Try it, then pick what feels right.")}
+      {a.goals.includes("book") && <section className="how"><h2>{goals.find((g) => g.key === "book")?.label}: which way feels right?</h2>
+        <BookingPreview kind={a.kind ?? "other"} chosen={a.booking === "approve" || a.booking === "instant" ? a.booking : null} onChoose={(m) => set({ booking: m })} />
+        <div className="acts"><button type="button" className="btn ghost" aria-pressed={a.booking === "other"} onClick={() => set({ booking: "other" })}>Neither, I’ll explain</button>{unsure(a.booking === "unsure", () => set({ booking: "unsure" }), "I’m not sure yet")}</div>
+        {a.booking === "other" && <><label htmlFor="bn">What should customers do instead?</label><textarea id="bn" rows={2} maxLength={400} value={a.bookingNote} onChange={(e) => set({ bookingNote: e.target.value })} /></>}
       </section>}
-      {(["buy", "ask"] as const).map((k) => a.goals.includes(k) && <section className="how" key={k}><h2>{HOW[k].question}</h2>
-        <div className="picks wide">{HOW[k].options.map((o) => pick(a[k] === o[0], () => set({ [k]: o[0] }), o[1]))}</div>{unsure(a[k] === "unsure", () => set({ [k]: "unsure" }), "I’m not sure yet")}</section>)}
-      {a.goals.includes("login") && <section className="how"><h2><label htmlFor="ln">Who logs in, and what do they do there?</label></h2><input id="ln" value={a.loginNote} maxLength={300} onChange={(e) => set({ loginNote: e.target.value })} placeholder="Members see their timetable" />{unsure(a.loginNote === "Not sure yet", () => set({ loginNote: a.loginNote === "Not sure yet" ? "" : "Not sure yet" }), "I’m not sure yet")}</section>}
+      {a.goals.includes("buy") && <section className="how"><h2>Where do your customers pay?</h2>
+        <div className="picks wide">{PAY.map((o) => pick(a.buy === o[0], () => set({ buy: o[0] }), o[1]))}</div>{unsure(a.buy === "unsure", () => set({ buy: "unsure" }), "I’m not sure yet")}</section>}
+      {a.goals.includes("login") && <section className="how"><h2><label htmlFor="ln">What do people see after they log in?</label></h2><input id="ln" value={a.loginNote} maxLength={300} onChange={(e) => set({ loginNote: e.target.value })} placeholder="Their timetable and payments" />{unsure(a.loginNote === "Not sure yet", () => set({ loginNote: a.loginNote === "Not sure yet" ? "" : "Not sure yet" }), "I’m not sure yet")}</section>}
     </>,
     parts: () => <>
       {h1("Build your page", "Tap a part to add it. The site keeps only what you pick.")}
-      <div className="blocks">{PARTS.map((p) => pick(a.parts.includes(p.key), () => {
+      <div className="blocks">{partsFor(a.kind).map((p) => pick(a.parts.includes(p.key), () => {
         const parts = has(a.parts, p.key);
         set({ parts });
         if (parts.includes(p.key)) setShow({ part: p.key, n: Date.now() });
@@ -215,7 +212,7 @@ export function ClientFlow() {
     </>,
     finish: () => <>
       {h1("How will you know it’s ready?", "These become the checks you both use at the end.")}
-      <div className="picks wide">{[...GOALS.filter((g) => a.goals.includes(g.key)).map((g) => g.done), "It works on phones and laptops"].map((d) => pick(a.done.includes(d), () => set({ done: has(a.done, d), doneOpen: false }), d))}</div>
+      <div className="picks wide">{[...goals.filter((g) => a.goals.includes(g.key)).map((g) => g.done), "It works on phones and laptops"].map((d) => pick(a.done.includes(d), () => set({ done: has(a.done, d), doneOpen: false }), d))}</div>
       <label htmlFor="dn">Or in your own words</label>
       <textarea id="dn" rows={2} maxLength={400} value={a.doneNote} onChange={(e) => set({ doneNote: e.target.value, doneOpen: false })} />
       {unsure(a.doneOpen, () => set({ doneOpen: !a.doneOpen, done: [], doneNote: "" }), "I’m not sure yet")}

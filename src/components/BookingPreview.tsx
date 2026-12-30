@@ -2,14 +2,15 @@
 import { useState } from "react";
 
 const SERVICES: Record<string, string[]> = {
-  beauty: ["Haircut", "Colour", "Beard trim"], food: ["Table for 2", "Table for 4", "Table for 6"], shop: ["Shop visit", "Fitting", "Phone call"], fitness: ["Morning class", "Evening class", "Trial session"],
-  creative: ["Intro call", "Studio visit", "Project meeting"], classes: ["Trial lesson", "Group lesson", "Private lesson"], events: ["Room for 1", "Room for 2", "Viewing"], services: ["Home visit", "Phone call", "Office visit"],
+  beauty: ["Haircut", "Colour", "Beard trim"], cafe: ["Table for 2", "Table for 4", "Table for 6"], restaurant: ["Table for 2", "Table for 4", "Table for 6"], fitness: ["Morning class", "Evening class", "Trial session"], classes: ["Trial lesson", "Group lesson", "Private lesson"],
+  health: ["First visit", "Check-up", "Follow-up"], creative: ["Intro call", "Studio visit", "Project meeting"], home: ["Repair", "Quote visit", "Check-up"], cars: ["Wash", "Service", "Inspection"], travel: ["Room for 1", "Room for 2", "Family room"],
+  events: ["Small event", "Large event", "Venue visit"], pets: ["Check-up", "Grooming", "Overnight stay"], finance: ["First call", "Office visit", "Video call"], other: ["Visit", "Phone call", "Meeting"],
 };
 const TIMES = ["10:30", "12:00", "16:15"];
 type Mode = "approve" | "instant";
 
 function Phone({ mode, kind }: { mode: Mode; kind: string }) {
-  const list = SERVICES[kind] ?? SERVICES.beauty;
+  const list = SERVICES[kind] ?? SERVICES.other;
   const [service, setService] = useState(list[0]);
   const [time, setTime] = useState("");
   const [state, setState] = useState<"form" | "waiting" | "booked" | "declined">("form");

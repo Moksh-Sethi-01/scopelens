@@ -9,29 +9,62 @@ import { blankItem } from "./verify";
  * No AI writes anything here, and nothing the client skipped is ever filled in for them.
  */
 export type GoalKey = "book" | "buy" | "prices" | "see" | "ask" | "find" | "news" | "login";
-export const GOALS: { key: GoalKey; label: string; item: string; done: string }[] = [
-  { key: "book", label: "Book a time", item: "Visitors can book a time", done: "A customer can book a time from their phone" },
-  { key: "ask", label: "Contact us", item: "Visitors can contact the business from the site", done: "A message from the site reaches us" },
-  { key: "prices", label: "Check prices", item: "Visitors can check prices", done: "Every price on the site is correct" },
-  { key: "see", label: "See our work", item: "Visitors can look through past work", done: "Our photos look good on a phone" },
-  { key: "buy", label: "Buy online", item: "Visitors can buy online", done: "A customer can place an order from start to finish" },
-  { key: "find", label: "Find us and our hours", item: "Visitors can find the address and opening hours", done: "Anyone can find our address and hours" },
-  { key: "news", label: "Read our news", item: "Visitors can read news", done: "Our latest news is on the site" },
-  { key: "login", label: "Log in", item: "Visitors can log in", done: "A member can log in and out" },
-];
-export const PARTS: { key: Part; label: string }[] = [
-  { key: "services", label: "What we offer" },
-  { key: "prices", label: "Prices" },
-  { key: "work", label: "Photos of our work" },
-  { key: "team", label: "Our team" },
-  { key: "reviews", label: "Reviews" },
-  { key: "about", label: "About us" },
-  { key: "shop", label: "Shop" },
-  { key: "events", label: "Timetable or events" },
-  { key: "news", label: "News" },
-  { key: "faq", label: "Common questions" },
-  { key: "contact", label: "Contact and hours" },
-];
+export type Goal = { key: GoalKey; label: string; item: string; done: string; /** The template section that shows it. */ part: Part | "top" };
+const GOAL: Record<GoalKey, Goal> = {
+  book: { key: "book", label: "Book an appointment", item: "Visitors can book an appointment", done: "A customer can book an appointment from their phone", part: "contact" },
+  buy: { key: "buy", label: "Buy online", item: "Visitors can buy online", done: "A customer can place an order from start to finish", part: "shop" },
+  prices: { key: "prices", label: "Check prices", item: "Visitors can check prices", done: "Every price on the site is correct", part: "prices" },
+  see: { key: "see", label: "See our work", item: "Visitors can look through past work", done: "Our photos look good on a phone", part: "work" },
+  ask: { key: "ask", label: "Contact us", item: "Visitors can contact the business from the site", done: "Anyone can reach us from the site", part: "contact" },
+  find: { key: "find", label: "Find us and our hours", item: "Visitors can find the address and opening hours", done: "Anyone can find our address and hours", part: "contact" },
+  news: { key: "news", label: "Read our news", item: "Visitors can read news", done: "Our latest news is on the site", part: "news" },
+  login: { key: "login", label: "Log in", item: "Visitors can log in", done: "A member can log in and out", part: "top" },
+};
+const say = (key: GoalKey, label: string, item: string, done = GOAL[key].done, part = GOAL[key].part): Goal => ({ key, label, item, done, part });
+const booking = (label: string, thing: string) => say("book", label, `Visitors can ${thing}`, `A customer can ${thing} from their phone`);
+const { book, buy, prices, see, ask, find, news, login } = GOAL;
+const menu = say("prices", "See the menu", "Visitors can see the menu", "The menu on the site is correct", "services");
+const priced = { ...prices, part: "shop" as const };
+const place = say("see", "See photos of the place", "Visitors can see photos of the place");
+
+/** Each trade only sees goals that make sense for it, in its own words. */
+const GOALS_BY_KIND: Record<Kind, Goal[]> = {
+  beauty: [book, prices, see, find, ask, say("buy", "Buy products or gift cards", "Visitors can buy products or gift cards online")],
+  cafe: [menu, find, say("buy", "Order online", "Visitors can order food and drinks online", undefined, "services"), booking("Reserve a table", "reserve a table"), place, ask],
+  restaurant: [booking("Reserve a table", "reserve a table"), menu, say("buy", "Order food online", "Visitors can order food online", undefined, "services"), place, find, ask],
+  fashion: [buy, say("see", "Browse the collection", "Visitors can browse the collection", undefined, "shop"), priced, find, news, ask],
+  shop: [buy, say("see", "Browse our products", "Visitors can browse the products", undefined, "shop"), priced, find, news, ask],
+  fitness: [booking("Book a class", "book a class"), prices, say("news", "See the timetable", "Visitors can see the timetable", "The timetable on the site is correct", "events"), say("buy", "Buy a membership", "Visitors can buy a membership online", "A customer can buy a membership from start to finish", "prices"), say("login", "Log in as a member", "Members can log in"), find],
+  classes: [booking("Book a trial lesson", "book a trial lesson"), say("see", "See the courses", "Visitors can see the courses", "Every course is on the site", "services"), prices, say("login", "Log in as a student", "Students can log in", "A student can log in and out"), ask, find],
+  health: [book, say("see", "See what we treat", "Visitors can see what the clinic treats", "Every treatment is on the site", "services"), prices, find, ask],
+  creative: [see, ask, booking("Book a call", "book a call"), prices, news],
+  home: [booking("Book a visit", "book a visit"), prices, see, ask, say("find", "Check if we cover their area", "Visitors can check which areas are covered", "Anyone can see which areas we cover")],
+  cars: [booking("Book a slot", "book a slot"), prices, see, find, ask],
+  travel: [booking("Book a stay or trip", "book a stay or trip"), say("see", "See the rooms or trips", "Visitors can look through the rooms or trips", undefined, "services"), prices, find, ask],
+  events: [say("buy", "Buy tickets", "Visitors can buy tickets online", "A customer can buy a ticket from start to finish", "prices"), say("see", "See what’s on", "Visitors can see what’s on", "Every event on the site is correct", "events"), booking("Check if a date is free", "ask for a date"), prices, find, ask],
+  pets: [book, prices, say("see", "See the place and the team", "Visitors can see the place and the team", "team"), find, ask],
+  finance: [booking("Book a first call", "book a first call"), say("see", "See what we do", "Visitors can see the services", "Every service is on the site", "services"), prices, ask, find, news],
+  other: [book, buy, prices, see, ask, find, news, login],
+};
+export const goalsFor = (kind: Kind | null): Goal[] => GOALS_BY_KIND[kind ?? "other"];
+
+const PART: Record<Part, string> = { services: "What we offer", prices: "Prices", work: "Photos of our work", team: "Our team", reviews: "Reviews", about: "About us", shop: "Shop", events: "Timetable or events", news: "News", faq: "Common questions", contact: "Contact and hours" };
+const PART_WORDS: Partial<Record<Kind, Partial<Record<Part, string>>>> = {
+  cafe: { services: "Menu", work: "Photos of the place", events: "Events" },
+  restaurant: { services: "Menu", prices: "Set menus", work: "Photos of the place", events: "Weekly nights" },
+  fashion: { shop: "Collection", services: "Repairs and fittings", work: "Lookbook" },
+  shop: { shop: "Products", services: "Delivery and services", work: "Photos of the shop", events: "Workshops" },
+  fitness: { services: "Classes", prices: "Memberships", work: "Photos of the place", team: "Coaches", events: "Timetable" },
+  classes: { services: "Courses", team: "Teachers", work: "Student work", events: "Timetable" },
+  travel: { services: "Rooms or trips", work: "Photos", reviews: "Guest reviews", events: "Dates" },
+  events: { events: "Programme", prices: "Tickets", work: "Photos" },
+  health: { services: "Treatments", team: "Our specialists" },
+};
+/** Parts that would only confuse a trade are left out, for example a shop section for a law firm. */
+const PART_SKIP: Partial<Record<Kind, Part[]>> = { cafe: ["prices"], health: ["work", "events", "shop"], creative: ["shop", "events"], home: ["shop", "events"], finance: ["shop", "events"], cars: ["shop", "events"], travel: ["shop"], pets: ["shop", "events"], fashion: ["events", "prices"], shop: ["prices"] };
+export const partsFor = (kind: Kind | null): { key: Part; label: string }[] =>
+  (Object.keys(PART) as Part[]).filter((k) => !PART_SKIP[kind ?? "other"]?.includes(k)).map((key) => ({ key, label: PART_WORDS[kind ?? "other"]?.[key] ?? PART[key] }));
+
 export type Supply = "us" | "them" | "unsure";
 export const SUPPLY = [
   { key: "text", label: "The text", us: "The text for the site", them: "Write the text", ask: NEEDS.text.question },
@@ -40,10 +73,7 @@ export const SUPPLY = [
 ] as const;
 export type SupplyKey = (typeof SUPPLY)[number]["key"];
 
-export const HOW = {
-  buy: { question: "How should people pay?", options: [["online", "Pay online when they order", "Customers pay online when they order"], ["later", "Order online, pay in person", "Customers order online and pay in person"]] },
-  ask: { question: "How should messages reach you?", options: [["form", "A form that emails us", "A contact form that emails the business"], ["chat", "WhatsApp", "A WhatsApp button"], ["phone", "Phone calls only", "A phone number people can tap to call"]] },
-} as const;
+export const PAY = [["online", "On the website, when they order", "Customers pay online when they order"], ["later", "In person, when they collect or visit", "Customers order online and pay in person"]] as const;
 
 export const CURRENCIES = { INR: "₹", USD: "$", EUR: "€", GBP: "£" } as const;
 export type Currency = keyof typeof CURRENCIES;
@@ -69,7 +99,6 @@ export type Answers = {
   booking: "approve" | "instant" | "other" | "unsure" | null;
   bookingNote: string;
   buy: "online" | "later" | "unsure" | null;
-  ask: "form" | "chat" | "phone" | "unsure" | null;
   loginNote: string;
   parts: Part[];
   partNote: string;
@@ -86,14 +115,25 @@ export type Answers = {
   extra: FollowUp[];
 };
 export const EMPTY: Answers = {
-  name: "", kind: null, look: null, link: "", linkNote: "", goals: [], goalNote: "", booking: null, bookingNote: "", buy: null, ask: null, loginNote: "",
+  name: "", kind: null, look: null, link: "", linkNote: "", goals: [], goalNote: "", booking: null, bookingNote: "", buy: null, loginNote: "",
   parts: [], partNote: "", avoid: "", supply: { text: null, photos: null, logo: null }, currency: "INR", budget: null, budgetOpen: false,
   date: "", dateOpen: false, done: [], doneNote: "", doneOpen: false, extra: [],
 };
 
+/** Changing trade keeps answers that still make sense and drops the rest, so nothing irrelevant stays in the brief. */
+export function changeKind(a: Answers, kind: Kind): Partial<Answers> {
+  if (kind === a.kind) return {};
+  const goals = a.goals.filter((g) => goalsFor(kind).some((x) => x.key === g));
+  const template = templateById(a.look);
+  return {
+    kind, goals, done: [], look: template && template.kind !== kind ? null : a.look, parts: a.parts.filter((p) => partsFor(kind).some((x) => x.key === p)),
+    ...(goals.includes("book") ? {} : { booking: null, bookingNote: "" }), ...(goals.includes("buy") ? {} : { buy: null }), ...(goals.includes("login") ? {} : { loginNote: "" }),
+  };
+}
+
 export type Step = "start" | "look" | "goals" | "how" | "parts" | "supply" | "money" | "date" | "finish" | "review";
-export const STEP_NAMES: Record<Step, string> = { start: "You", look: "Look", goals: "Purpose", how: "Details", parts: "Pages", supply: "Content", money: "Budget", date: "Date", finish: "Finish line", review: "Your brief" };
-const HOW_GOALS: GoalKey[] = ["book", "buy", "ask", "login"];
+export const STEP_NAMES: Record<Step, string> = { start: "You", look: "Look", goals: "Purpose", how: "Try it", parts: "Pages", supply: "Content", money: "Budget", date: "Date", finish: "Finish line", review: "Your brief" };
+const HOW_GOALS: GoalKey[] = ["book", "buy", "login"];
 export function stepsFor(a: Answers): Step[] {
   const how = a.goals.some((g) => HOW_GOALS.includes(g));
   return ["start", "look", "goals", ...(how ? (["how"] as Step[]) : []), "parts", "supply", "money", "date", "finish", "review"];
@@ -112,11 +152,10 @@ export function gap(step: Step, a: Answers): string | null {
     case "goals":
       return a.goals.length || a.goalNote.trim() ? null : "Pick at least one, or write your own";
     case "how":
-      if (a.goals.includes("book") && !a.booking) return "Try both ways to book and choose one, or say you’re not sure";
+      if (a.goals.includes("book") && !a.booking) return "Try both and choose one, or say you’re not sure";
       if (a.goals.includes("book") && a.booking === "other" && !a.bookingNote.trim()) return "Say how booking should work";
       if (a.goals.includes("buy") && !a.buy) return "Choose how people should pay";
-      if (a.goals.includes("ask") && !a.ask) return "Choose how messages should reach you";
-      if (a.goals.includes("login") && !a.loginNote.trim()) return "Say who logs in and what they do there";
+      if (a.goals.includes("login") && !a.loginNote.trim()) return "Say what people see after they log in";
       return null;
     case "parts":
       return a.parts.length || a.partNote.trim() ? null : "Pick at least one part of the site";
@@ -167,7 +206,7 @@ export function projectFromClient(a: Answers, upTo: Step = "review"): Project {
   const add = (...i: Item[]) => items.push(...i);
 
   if (reached("goals")) {
-    for (const g of GOALS) if (a.goals.includes(g.key)) add(choice({ category: "feature", owner: "freelancer", text: g.item }));
+    for (const g of goalsFor(a.kind)) if (a.goals.includes(g.key)) add(choice({ category: "feature", owner: "freelancer", text: g.item }));
     add(...typed(sources, "goals", "Anything else visitors should be able to do?", a.goalNote, { category: "feature", owner: "freelancer" }));
   }
   if (reached("how")) {
@@ -177,17 +216,16 @@ export function projectFromClient(a: Answers, upTo: Step = "review"): Project {
       if (a.booking === "other") add(...typed(sources, "booking", "How should booking work?", a.bookingNote, { category: "feature", owner: "freelancer" }));
       if (a.booking === "unsure") add(choice({ category: "feature", status: "unclear", text: "How booking should work", note: "The client isn’t sure yet.", clientApproval: "pending", question: "Should staff approve each booking request, or should customers book a free slot instantly?" }));
     }
-    for (const k of ["buy", "ask"] as const) {
-      if (!a.goals.includes(k)) continue;
-      const pick = (HOW[k].options as readonly (readonly [string, string, string])[]).find((o) => o[0] === a[k]);
+    if (a.goals.includes("buy")) {
+      const pick = PAY.find((o) => o[0] === a.buy);
       if (pick) add(choice({ category: "feature", owner: "freelancer", text: pick[2] }));
-      else add(choice({ category: "feature", status: "unclear", text: k === "buy" ? "How people should pay" : "How messages reach the business", note: "The client isn’t sure yet.", clientApproval: "pending", question: HOW[k].question }));
-      if (k === "buy" && a.buy === "online") add(blankItem({ category: "feature", status: "missing", text: "Payment methods", question: "Which payment methods do you want to accept?" }));
+      else add(choice({ category: "feature", status: "unclear", text: "How customers pay", note: "The client isn’t sure yet.", clientApproval: "pending", question: "Should customers pay on the website when they order, or in person?" }));
+      if (a.buy === "online") add(blankItem({ category: "feature", status: "missing", text: "Payment methods", question: "Which payment methods do you want to accept?" }));
     }
-    if (a.goals.includes("login")) add(...typed(sources, "login", "Who logs in, and what do they do there?", a.loginNote, { category: "feature", owner: "freelancer" }));
+    if (a.goals.includes("login")) add(...typed(sources, "login", "What do people see after they log in?", a.loginNote, { category: "feature", owner: "freelancer" }));
   }
   if (reached("parts")) {
-    const names = PARTS.filter((p) => a.parts.includes(p.key)).map((p) => p.label);
+    const names = partsFor(a.kind).filter((p) => a.parts.includes(p.key)).map((p) => p.label);
     if (names.length) add(choice({ category: "pages", owner: "freelancer", text: names.join(", ") }));
     add(...typed(sources, "parts", "Any other part of the site?", a.partNote, { category: "pages", owner: "freelancer" }));
     add(...typed(sources, "avoid", "Is there anything you don’t want?", a.avoid, { category: "constraint", status: "excluded" }));

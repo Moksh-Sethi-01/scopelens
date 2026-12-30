@@ -63,6 +63,38 @@
   }
  },
  {
+  "id": "sauna",
+  "slug": "brume",
+  "brand": [
+   "Brume"
+  ],
+  "name": "Brume",
+  "what": "Spa and sauna",
+  "kind": "beauty",
+  "mood": "Dark, calm, misty lake",
+  "parts": {
+   "services": [
+    "rooms",
+    "ritual"
+   ],
+   "events": [
+    "schedule"
+   ],
+   "prices": [
+    "pricing"
+   ],
+   "about": [
+    "house"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
   "id": "bakery",
   "slug": "okapi",
   "brand": [
@@ -71,7 +103,7 @@
   ],
   "name": "Okapi",
   "what": "Bakery and café",
-  "kind": "food",
+  "kind": "cafe",
   "mood": "Playful, candy colours",
   "parts": {
    "services": [
@@ -97,41 +129,6 @@
   }
  },
  {
-  "id": "burger-restaurant",
-  "slug": "dillys",
-  "brand": [
-   "Dilly's",
-   "Dilly’s",
-   "Dilly"
-  ],
-  "name": "Dilly’s",
-  "what": "Burger restaurant",
-  "kind": "food",
-  "mood": "Big photos, bottle green",
-  "parts": {
-   "services": [
-    "menu"
-   ],
-   "about": [
-    "smash",
-    "pickles"
-   ],
-   "work": [
-    "room"
-   ],
-   "events": [
-    "nights"
-   ],
-   "faq": [
-    "faq"
-   ],
-   "contact": [
-    "talk",
-    "visit"
-   ]
-  }
- },
- {
   "id": "juice-bar",
   "slug": "brix",
   "brand": [
@@ -139,7 +136,7 @@
   ],
   "name": "Brix",
   "what": "Juice bar",
-  "kind": "food",
+  "kind": "cafe",
   "mood": "White space, one splash",
   "parts": {
    "services": [
@@ -171,7 +168,7 @@
   ],
   "name": "Chewsday",
   "what": "Bubble tea shop",
-  "kind": "food",
+  "kind": "cafe",
   "mood": "Light and bouncy",
   "parts": {
    "services": [
@@ -196,31 +193,223 @@
   }
  },
  {
-  "id": "florist",
-  "slug": "moth-marigold",
+  "id": "coffee-roaster",
+  "slug": "little-drum",
   "brand": [
-   "Moth & Marigold",
-   "Moth and Marigold"
+   "Little Drum Coffee Roasters",
+   "Little Drum"
   ],
-  "name": "Moth & Marigold",
-  "what": "Flower shop",
-  "kind": "shop",
-  "mood": "Soft pink, rich photos",
+  "name": "Little Drum",
+  "what": "Coffee shop",
+  "kind": "cafe",
+  "mood": "Violet columns, bold type",
   "parts": {
    "services": [
-    "season"
+    "counter"
    ],
-   "work": [
-    "work"
-   ],
-   "events": [
-    "events"
+   "shop": [
+    "beans"
    ],
    "about": [
-    "growers"
+    "farms"
    ],
-   "news": [
-    "notes"
+   "team": [
+    "people"
+   ],
+   "events": [
+    "cupping"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "ice-cream-shop",
+  "slug": "melty",
+  "brand": [
+   "Melty"
+  ],
+  "name": "Melty",
+  "what": "Ice cream shop",
+  "kind": "cafe",
+  "mood": "Lemon yellow, cheerful",
+  "parts": {
+   "services": [
+    "flavours"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "about": [
+    "morning"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "board-game-cafe",
+  "slug": "quarter-turn",
+  "brand": [
+   "Quarter Turn"
+  ],
+  "name": "Quarter Turn",
+  "what": "Games café",
+  "kind": "cafe",
+  "mood": "Orange and navy",
+  "parts": {
+   "services": [
+    "kitchen"
+   ],
+   "events": [
+    "week"
+   ],
+   "about": [
+    "guides"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "burger-restaurant",
+  "slug": "dillys",
+  "brand": [
+   "Dilly's",
+   "Dilly’s",
+   "Dilly"
+  ],
+  "name": "Dilly’s",
+  "what": "Burger restaurant",
+  "kind": "restaurant",
+  "mood": "Big photos, bottle green",
+  "parts": {
+   "services": [
+    "menu"
+   ],
+   "about": [
+    "smash",
+    "pickles"
+   ],
+   "work": [
+    "room"
+   ],
+   "events": [
+    "nights"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ],
+   "reviews": [
+    "talk"
+   ]
+  }
+ },
+ {
+  "id": "restaurant",
+  "slug": "ombrelle",
+  "brand": [
+   "Ombrelle"
+  ],
+  "name": "Ombrelle",
+  "what": "Brasserie and bar",
+  "kind": "restaurant",
+  "mood": "One huge food photo",
+  "parts": {
+   "services": [
+    "carte",
+    "market"
+   ],
+   "about": [
+    "about"
+   ],
+   "work": [
+    "moments"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "pizzeria",
+  "slug": "monella",
+  "brand": [
+   "Monella"
+  ],
+  "name": "Monella",
+  "what": "Pizzeria",
+  "kind": "restaurant",
+  "mood": "Hot red, big lettering",
+  "parts": {
+   "services": [
+    "pies",
+    "slices"
+   ],
+   "about": [
+    "dough"
+   ],
+   "team": [
+    "people"
+   ],
+   "events": [
+    "nights"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "korean-restaurant",
+  "slug": "hwaro",
+  "brand": [
+   "Hwaro"
+  ],
+  "name": "Hwaro",
+  "what": "Barbecue restaurant",
+  "kind": "restaurant",
+  "mood": "Pale grey, black and white",
+  "parts": {
+   "services": [
+    "grill",
+    "banchan"
+   ],
+   "prices": [
+    "sets"
+   ],
+   "work": [
+    "rooms"
+   ],
+   "about": [
+    "journey"
+   ],
+   "reviews": [
+    "stories"
    ],
    "faq": [
     "faq"
@@ -239,7 +428,7 @@
   ],
   "name": "Strade",
   "what": "Sneaker store",
-  "kind": "shop",
+  "kind": "fashion",
   "mood": "Clean product grid",
   "parts": {
    "shop": [
@@ -271,7 +460,7 @@
   ],
   "name": "Scrawl",
   "what": "Clothing brand",
-  "kind": "shop",
+  "kind": "fashion",
   "mood": "Hand-drawn, cut-outs",
   "parts": {
    "shop": [
@@ -288,6 +477,172 @@
    ],
    "contact": [
     "contact"
+   ]
+  }
+ },
+ {
+  "id": "fashion-brand",
+  "slug": "outre",
+  "brand": [
+   "OUTRE"
+  ],
+  "name": "Outre",
+  "what": "Fashion label",
+  "kind": "fashion",
+  "mood": "Pink and lime, layered",
+  "parts": {
+   "shop": [
+    "collections",
+    "arrivals"
+   ],
+   "about": [
+    "studio"
+   ],
+   "news": [
+    "notebook"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "jewelry",
+  "slug": "oriel",
+  "brand": [
+   "Oriel"
+  ],
+  "name": "Oriel",
+  "what": "Jeweller",
+  "kind": "fashion",
+  "mood": "Coral, soft and refined",
+  "parts": {
+   "shop": [
+    "pieces"
+   ],
+   "services": [
+    "bench"
+   ],
+   "about": [
+    "gold"
+   ],
+   "reviews": [
+    "stories"
+   ],
+   "team": [
+    "studio"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "kids-clothing",
+  "slug": "tumbli",
+  "brand": [
+   "Tumbli"
+  ],
+  "name": "Tumbli",
+  "what": "Children’s clothes",
+  "kind": "fashion",
+  "mood": "White with round photos",
+  "parts": {
+   "shop": [
+    "season-edits",
+    "starter-bundles"
+   ],
+   "services": [
+    "free-mending"
+   ],
+   "about": [
+    "materials"
+   ],
+   "reviews": [
+    "parent-reviews"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "hat-shop",
+  "slug": "buruko",
+  "brand": [
+   "Buruko",
+   "buruko"
+  ],
+  "name": "Buruko",
+  "what": "Hat maker",
+  "kind": "fashion",
+  "mood": "Colour blocks and portraits",
+  "parts": {
+   "shop": [
+    "shapes"
+   ],
+   "services": [
+    "process",
+    "restore"
+   ],
+   "about": [
+    "materials"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "florist",
+  "slug": "moth-marigold",
+  "brand": [
+   "Moth & Marigold",
+   "Moth and Marigold"
+  ],
+  "name": "Moth & Marigold",
+  "what": "Flower shop",
+  "kind": "shop",
+  "mood": "Soft pink, rich photos",
+  "parts": {
+   "services": [
+    "dusk"
+   ],
+   "work": [
+    "work"
+   ],
+   "events": [
+    "events"
+   ],
+   "about": [
+    "growers"
+   ],
+   "news": [
+    "notes"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ],
+   "shop": [
+    "season"
    ]
   }
  },
@@ -351,6 +706,104 @@
    ],
    "faq": [
     "questions"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "stationery-shop",
+  "slug": "quire",
+  "brand": [
+   "Quire"
+  ],
+  "name": "Quire",
+  "what": "Stationery shop",
+  "kind": "shop",
+  "mood": "Lilac, large and friendly",
+  "parts": {
+   "shop": [
+    "shelves",
+    "arrivals"
+   ],
+   "services": [
+    "press"
+   ],
+   "events": [
+    "evenings"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "chocolate",
+  "slug": "merle-cacao",
+  "brand": [
+   "Merle Cacao",
+   "Merle"
+  ],
+  "name": "Merle Cacao",
+  "what": "Chocolate maker",
+  "kind": "shop",
+  "mood": "Dark cocoa, elegant",
+  "parts": {
+   "shop": [
+    "seasons",
+    "counter"
+   ],
+   "about": [
+    "origins"
+   ],
+   "events": [
+    "classes"
+   ],
+   "reviews": [
+    "letters"
+   ],
+   "news": [
+    "journal"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "garden-center",
+  "slug": "larchmoor",
+  "brand": [
+   "Larchmoor Garden Centre",
+   "Larchmoor"
+  ],
+  "name": "Larchmoor",
+  "what": "Garden centre",
+  "kind": "shop",
+  "mood": "Fresh green, busy cards",
+  "parts": {
+   "shop": [
+    "seasons"
+   ],
+   "services": [
+    "delivery",
+    "clinic"
+   ],
+   "events": [
+    "workshops"
+   ],
+   "about": [
+    "grown"
+   ],
+   "reviews": [
+    "reviews"
    ],
    "contact": [
     "visit"
@@ -426,6 +879,143 @@
    ],
    "contact": [
     "contact"
+   ]
+  }
+ },
+ {
+  "id": "pilates-studio",
+  "slug": "hundred",
+  "brand": [
+   "Hundred"
+  ],
+  "name": "Hundred",
+  "what": "Pilates studio",
+  "kind": "fitness",
+  "mood": "Brick red, clean",
+  "parts": {
+   "services": [
+    "classes"
+   ],
+   "team": [
+    "teachers"
+   ],
+   "events": [
+    "timetable"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "about": [
+    "method"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "dance-studio",
+  "slug": "twirl",
+  "brand": [
+   "Twirl"
+  ],
+  "name": "Twirl",
+  "what": "Dance studio",
+  "kind": "fitness",
+  "mood": "Airy blue, light type",
+  "parts": {
+   "services": [
+    "styles"
+   ],
+   "team": [
+    "teachers"
+   ],
+   "events": [
+    "timetable"
+   ],
+   "prices": [
+    "pricing"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "about": [
+    "first-class"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "tennis-club",
+  "slug": "kiln-lane",
+  "brand": [
+   "Kiln Lane Tennis Club",
+   "Kiln Lane"
+  ],
+  "name": "Kiln Lane",
+  "what": "Tennis club",
+  "kind": "fitness",
+  "mood": "Clay red, giant type",
+  "parts": {
+   "services": [
+    "programmes"
+   ],
+   "team": [
+    "coaches"
+   ],
+   "prices": [
+    "membership"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "about": [
+    "clubhouse"
+   ],
+   "work": [
+    "courts"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "swimming-pool",
+  "slug": "splosh",
+  "brand": [
+   "Splosh"
+  ],
+  "name": "Splosh",
+  "what": "Swimming pool",
+  "kind": "fitness",
+  "mood": "Pool blue, sunny",
+  "parts": {
+   "services": [
+    "sessions"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "about": [
+    "story"
+   ],
+   "events": [
+    "nights"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
    ]
   }
  },
@@ -508,6 +1098,74 @@
    ],
    "about": [
     "studio"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "interior-design",
+  "slug": "pervenche",
+  "brand": [
+   "Pervenche"
+  ],
+  "name": "Pervenche",
+  "what": "Interior designer",
+  "kind": "creative",
+  "mood": "Colour shapes, playful grid",
+  "parts": {
+   "work": [
+    "rooms"
+   ],
+   "services": [
+    "sittings"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "about": [
+    "method"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "motion-design-studio",
+  "slug": "inertia",
+  "brand": [
+   "Inertia"
+  ],
+  "name": "Inertia",
+  "what": "Motion studio",
+  "kind": "creative",
+  "mood": "Quiet white, small films",
+  "parts": {
+   "work": [
+    "work"
+   ],
+   "services": [
+    "practice"
+   ],
+   "prices": [
+    "engage"
+   ],
+   "about": [
+    "studio"
+   ],
+   "reviews": [
+    "voices"
    ],
    "faq": [
     "faq"
@@ -615,6 +1273,111 @@
   }
  },
  {
+  "id": "tutor",
+  "slug": "tandem",
+  "brand": [
+   "Tandem"
+  ],
+  "name": "Tandem",
+  "what": "Private tutor",
+  "kind": "classes",
+  "mood": "Phone-style menu, tidy",
+  "parts": {
+   "services": [
+    "lessons"
+   ],
+   "team": [
+    "tutors"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "about": [
+    "belief"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "music-school",
+  "slug": "overtone",
+  "brand": [
+   "Overtone"
+  ],
+  "name": "Overtone",
+  "what": "Music school",
+  "kind": "classes",
+  "mood": "Black with soft yellow",
+  "parts": {
+   "services": [
+    "programs"
+   ],
+   "team": [
+    "mentors"
+   ],
+   "events": [
+    "masterclasses"
+   ],
+   "prices": [
+    "pricing"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "shop": [
+    "covers"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "cooking-school",
+  "slug": "grist",
+  "brand": [
+   "Grist"
+  ],
+  "name": "Grist",
+  "what": "Cookery school",
+  "kind": "classes",
+  "mood": "Classic blue, photo strip",
+  "parts": {
+   "services": [
+    "courses"
+   ],
+   "team": [
+    "teachers"
+   ],
+   "events": [
+    "term"
+   ],
+   "news": [
+    "notebook"
+   ],
+   "about": [
+    "school"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
   "id": "boutique-hotel",
   "slug": "ostro",
   "brand": [
@@ -623,7 +1386,7 @@
   ],
   "name": "Hotel Ostro",
   "what": "Small hotel",
-  "kind": "events",
+  "kind": "travel",
   "mood": "Quiet, fine serif",
   "parts": {
    "services": [
@@ -638,6 +1401,102 @@
    ],
    "reviews": [
     "guestbook"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "glamping",
+  "slug": "farlight",
+  "brand": [
+   "Farlight"
+  ],
+  "name": "Farlight",
+  "what": "Cabins and glamping",
+  "kind": "travel",
+  "mood": "Night sky, booking bar",
+  "parts": {
+   "services": [
+    "stays"
+   ],
+   "about": [
+    "ridges"
+   ],
+   "team": [
+    "hosts"
+   ],
+   "reviews": [
+    "notes"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "travel-agency",
+  "slug": "binario-tre",
+  "brand": [
+   "Binario Tre"
+  ],
+  "name": "Binario Tre",
+  "what": "Travel agency",
+  "kind": "travel",
+  "mood": "Olive green, wide views",
+  "parts": {
+   "services": [
+    "journeys"
+   ],
+   "events": [
+    "departures"
+   ],
+   "prices": [
+    "included"
+   ],
+   "team": [
+    "hosts"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "boat-tour",
+  "slug": "pierhead",
+  "brand": [
+   "Pierhead"
+  ],
+  "name": "Pierhead",
+  "what": "Boat trips",
+  "kind": "travel",
+  "mood": "Deep blue, evening light",
+  "parts": {
+   "services": [
+    "trips"
+   ],
+   "work": [
+    "fleet"
+   ],
+   "team": [
+    "crew"
+   ],
+   "prices": [
+    "charter"
+   ],
+   "reviews": [
+    "reviews"
    ],
    "faq": [
     "faq"
@@ -714,28 +1573,252 @@
   }
  },
  {
-  "id": "accountant",
-  "slug": "tallyhouse",
+  "id": "comedy-club",
+  "slug": "snort",
   "brand": [
-   "Tallyhouse Accountants",
-   "Tallyhouse"
+   "Snort"
   ],
-  "name": "Tallyhouse",
-  "what": "Accountants",
-  "kind": "services",
-  "mood": "Black, orange and violet",
+  "name": "Snort",
+  "what": "Comedy club",
+  "kind": "events",
+  "mood": "Black and bright yellow",
   "parts": {
+   "events": [
+    "week"
+   ],
+   "about": [
+    "room"
+   ],
    "services": [
-    "services"
+    "hire"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "film-festival",
+  "slug": "cut-short",
+  "brand": [
+   "Cut Short"
+  ],
+  "name": "Cut Short",
+  "what": "Film festival",
+  "kind": "events",
+  "mood": "Black with fiery type",
+  "parts": {
+   "events": [
+    "selection",
+    "strands"
    ],
    "prices": [
-    "fees"
+    "passes"
+   ],
+   "team": [
+    "jury"
+   ],
+   "about": [
+    "manifesto"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "medical-lab",
+  "slug": "ferrin",
+  "brand": [
+   "Ferrin"
+  ],
+  "name": "Ferrin",
+  "what": "Blood test clinic",
+  "kind": "health",
+  "mood": "Misty green, precise",
+  "parts": {
+   "services": [
+    "panels"
+   ],
+   "about": [
+    "process"
    ],
    "team": [
     "people"
    ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "podiatrist",
+  "slug": "footnote",
+  "brand": [
+   "Footnote Podiatry",
+   "Footnote"
+  ],
+  "name": "Footnote",
+  "what": "Foot clinic",
+  "kind": "health",
+  "mood": "Mint green, reassuring",
+  "parts": {
+   "services": [
+    "conditions"
+   ],
+   "team": [
+    "team"
+   ],
+   "prices": [
+    "prices"
+   ],
    "reviews": [
-    "cases"
+    "stories"
+   ],
+   "about": [
+    "process"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "speech-therapist",
+  "slug": "pipit",
+  "brand": [
+   "Pipit",
+   "Pipit Speech"
+  ],
+  "name": "Pipit Speech",
+  "what": "Children’s therapist",
+  "kind": "health",
+  "mood": "Soft sky blue, gentle",
+  "parts": {
+   "services": [
+    "help"
+   ],
+   "team": [
+    "team"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "reviews": [
+    "stories"
+   ],
+   "about": [
+    "visit"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "pharmacy",
+  "slug": "hale",
+  "brand": [
+   "Hale"
+  ],
+  "name": "Hale",
+  "what": "Pharmacy",
+  "kind": "health",
+  "mood": "Grey with colour tabs",
+  "parts": {
+   "services": [
+    "walk-in-clinic",
+    "vaccinations"
+   ],
+   "shop": [
+    "shop"
+   ],
+   "team": [
+    "pharmacists"
+   ],
+   "about": [
+    "independent-since-1987"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "veterinary",
+  "slug": "burrow",
+  "brand": [
+   "Burrow Veterinary",
+   "Burrow"
+  ],
+  "name": "Burrow",
+  "what": "Vet clinic",
+  "kind": "pets",
+  "mood": "Kind and clear",
+  "parts": {
+   "services": [
+    "care"
+   ],
+   "team": [
+    "team"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "reviews": [
+    "patients"
+   ],
+   "about": [
+    "story"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "pet-boarding",
+  "slug": "sill",
+  "brand": [
+   "Sill"
+  ],
+  "name": "Sill",
+  "what": "Cat hotel",
+  "kind": "pets",
+  "mood": "Orange, violet and black",
+  "parts": {
+   "services": [
+    "rooms"
+   ],
+   "team": [
+    "sitters"
+   ],
+   "about": [
+    "day"
+   ],
+   "reviews": [
+    "letters"
    ],
    "faq": [
     "faq"
@@ -753,7 +1836,7 @@
   ],
   "name": "Squarefoot",
   "what": "Builders",
-  "kind": "services",
+  "kind": "home",
   "mood": "Blueprint on graph paper",
   "parts": {
    "services": [
@@ -781,6 +1864,275 @@
   }
  },
  {
+  "id": "plumber",
+  "slug": "ferrule",
+  "brand": [
+   "Ferrule"
+  ],
+  "name": "Ferrule",
+  "what": "Plumber",
+  "kind": "home",
+  "mood": "Copper pipes, big type",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "work": [
+    "work"
+   ],
+   "team": [
+    "team"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "about": [
+    "visit"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "electrician",
+  "slug": "ohmstead",
+  "brand": [
+   "Ohmstead"
+  ],
+  "name": "Ohmstead",
+  "what": "Electrician",
+  "kind": "home",
+  "mood": "Ice blue, very orderly",
+  "parts": {
+   "services": [
+    "rooms"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "team": [
+    "team"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "about": [
+    "tidy"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "cleaning-service",
+  "slug": "homefolk",
+  "brand": [
+   "Homefolk"
+  ],
+  "name": "Homefolk",
+  "what": "Cleaning service",
+  "kind": "home",
+  "mood": "White with floating photos",
+  "parts": {
+   "services": [
+    "visit"
+   ],
+   "prices": [
+    "plans"
+   ],
+   "team": [
+    "crew"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "about": [
+    "promise"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "landscaping",
+  "slug": "loam",
+  "brand": [
+   "Loam",
+   "loam"
+  ],
+  "name": "Loam",
+  "what": "Gardener",
+  "kind": "home",
+  "mood": "Lime and garden photos",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "work": [
+    "gardens"
+   ],
+   "about": [
+    "principles"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "accountant",
+  "slug": "tallyhouse",
+  "brand": [
+   "Tallyhouse Accountants",
+   "Tallyhouse"
+  ],
+  "name": "Tallyhouse",
+  "what": "Accountants",
+  "kind": "finance",
+  "mood": "Black, orange and violet",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "team": [
+    "people"
+   ],
+   "reviews": [
+    "cases"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "accounting-firm",
+  "slug": "evenkeel",
+  "brand": [
+   "Evenkeel"
+  ],
+  "name": "Evenkeel",
+  "what": "Accounting firm",
+  "kind": "finance",
+  "mood": "White, balanced type",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "team": [
+    "team"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "about": [
+    "month"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "law-firm",
+  "slug": "fellgate",
+  "brand": [
+   "Fellgate"
+  ],
+  "name": "Fellgate",
+  "what": "Law firm",
+  "kind": "finance",
+  "mood": "Mist and mountains",
+  "parts": {
+   "services": [
+    "practice areas"
+   ],
+   "work": [
+    "selected matters"
+   ],
+   "team": [
+    "partners"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "about": [
+    "principles"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "mortgage-broker",
+  "slug": "keylight",
+  "brand": [
+   "Keylight Mortgages",
+   "Keylight"
+  ],
+  "name": "Keylight",
+  "what": "Mortgage adviser",
+  "kind": "finance",
+  "mood": "Warm orange, calculator card",
+  "parts": {
+   "services": [
+    "method"
+   ],
+   "team": [
+    "advisers"
+   ],
+   "reviews": [
+    "stories"
+   ],
+   "about": [
+    "market"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
   "id": "car-detailing",
   "slug": "vernis",
   "brand": [
@@ -788,7 +2140,7 @@
   ],
   "name": "Vernis",
   "what": "Car detailing",
-  "kind": "services",
+  "kind": "cars",
   "mood": "Black, thin lines",
   "parts": {
    "services": [
@@ -812,31 +2164,184 @@
   }
  },
  {
-  "id": "veterinary",
-  "slug": "burrow",
+  "id": "car-wash",
+  "slug": "two-buckets",
   "brand": [
-   "Burrow Veterinary",
-   "Burrow"
+   "Two Buckets"
   ],
-  "name": "Burrow",
-  "what": "Vet clinic",
-  "kind": "services",
-  "mood": "Kind and clear",
+  "name": "Two Buckets",
+  "what": "Car wash",
+  "kind": "cars",
+  "mood": "Cream and electric blue",
   "parts": {
    "services": [
-    "care"
-   ],
-   "team": [
-    "team"
+    "method",
+    "interiors"
    ],
    "prices": [
     "prices"
    ],
+   "team": [
+    "crew"
+   ],
    "reviews": [
-    "patients"
+    "reviews"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "booking"
+   ]
+  }
+ },
+ {
+  "id": "car-rental",
+  "slug": "velmont",
+  "brand": [
+   "Velmont"
+  ],
+  "name": "Velmont",
+  "what": "Car rental",
+  "kind": "cars",
+  "mood": "Night drive, booking card",
+  "parts": {
+   "services": [
+    "fleet"
+   ],
+   "prices": [
+    "rates"
    ],
    "about": [
-    "story"
+    "included"
+   ],
+   "reviews": [
+    "notes"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "classic-car",
+  "slug": "brightwork",
+  "brand": [
+   "Brightwork"
+  ],
+  "name": "Brightwork",
+  "what": "Classic car workshop",
+  "kind": "cars",
+  "mood": "Grey, tall serif",
+  "parts": {
+   "services": [
+    "stages"
+   ],
+   "work": [
+    "restorations"
+   ],
+   "team": [
+    "bench"
+   ],
+   "about": [
+    "marques"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "nonprofit",
+  "slug": "spare-hour",
+  "brand": [
+   "Spare Hour"
+  ],
+  "name": "Spare Hour",
+  "what": "Charity",
+  "kind": "other",
+  "mood": "Honey yellow, step cards",
+  "parts": {
+   "services": [
+    "causes"
+   ],
+   "events": [
+    "open-hours"
+   ],
+   "reviews": [
+    "voices"
+   ],
+   "about": [
+    "neighbourhoods"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "coworking",
+  "slug": "isoline",
+  "brand": [
+   "Isoline"
+  ],
+  "name": "Isoline",
+  "what": "Shared workspace",
+  "kind": "other",
+  "mood": "Layers of blue",
+  "parts": {
+   "services": [
+    "depths",
+    "rooms"
+   ],
+   "prices": [
+    "plans"
+   ],
+   "events": [
+    "evenings"
+   ],
+   "reviews": [
+    "members"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "moving-company",
+  "slug": "here-there",
+  "brand": [
+   "Here/There"
+  ],
+  "name": "Here/There",
+  "what": "Moving company",
+  "kind": "other",
+  "mood": "Red and grey, bold",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "team": [
+    "crew"
+   ],
+   "work": [
+    "moves"
+   ],
+   "about": [
+    "process"
+   ],
+   "reviews": [
+    "reviews"
    ],
    "faq": [
     "faq"
