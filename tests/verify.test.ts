@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basicAnalysis, basicReply } from "../src/lib/basic";
 import { briefText, checklist, questions } from "../src/lib/brief";
-import { CORE, NO_CHOICES, projectFromAnswers } from "../src/lib/client-flow";
+import { EMPTY, gap, projectFromClient, stepsFor, type Answers } from "../src/lib/client-flow";
 import { ProjectSchema, type Project, type RawChange, type RawItem, type Source } from "../src/lib/types";
 import { applyChanges, checkAnalysis, checkChanges, recheckFile } from "../src/lib/verify";
 
@@ -111,23 +111,45 @@ describe("client replies", () => {
 });
 
 describe("client answers and files", () => {
-  const answers = ["See our prices and book", "Services and a map", "We will supply both", "₹25,000", "next month", ""];
-  const p = projectFromAnswers("Website for Asha", CORE.map((q, n) => ({ q, answer: answers[n] })), { ...NO_CHOICES, booking: "approve", template: "Clean" });
-  it("keeps answers word for word and leaves gaps open", () => {
-    expect(p.items.find((i) => i.category === "feature")!.text).toBe(answers[0]);
-    expect(p.items.find((i) => i.category === "deadline")!.status).toBe("unclear");
-    expect(p.items.find((i) => i.category === "done")!.status).toBe("missing");
+  const a: Answers = {
+    ...EMPTY, name: "Asha", kind: "beauty", look: "hair-salon", goals: ["book", "prices"], goalNote: "See a simple gift card page", booking: "approve", parts: ["services", "contact"],
+    avoid: "No online shop", supply: { text: "us", photos: "them", logo: "unsure" }, budget: 25000, date: "2027-03-15", doneOpen: true,
+  };
+  const p = projectFromClient(a);
+  const find = (f: (i: (typeof p.items)[number]) => boolean) => p.items.find(f)!;
+  it("won't let a step pass until it is answered or left open on purpose", () => {
+    for (const s of stepsFor({ ...EMPTY, goals: ["book"] }).filter((s) => s !== "review" && s !== "goals")) expect(gap(s, { ...EMPTY, goals: ["book"] }), s).toBeTruthy();
+    expect(gap("goals", EMPTY)).toBeTruthy();
+    for (const s of stepsFor(a)) expect(gap(s, a), s).toBeNull();
   });
-  it("adds one feature for a booking choice and none for a template", () => {
-    const c = p.items.filter((i) => i.origin === "choice");
-    expect(c.map((i) => i.category)).toEqual(["feature", "style"]);
+  it("builds nothing from an empty form", () => {
+    expect(projectFromClient(EMPTY).items).toEqual([]);
+  });
+  it("keeps typed words exactly, and asks about vague ones", () => {
+    expect(find((i) => i.quote === a.goalNote).text).toBe(a.goalNote);
+    expect(find((i) => i.quote === "simple").status).toBe("unclear");
+    expect(find((i) => i.quote === a.avoid).status).toBe("excluded");
+  });
+  it("records picks as choices and leaves “not sure” open", () => {
+    expect(find((i) => i.category === "budget")).toMatchObject({ status: "confirmed", origin: "choice", text: "Up to ₹25,000" });
+    expect(find((i) => i.category === "deadline").text).toBe("15 March 2027");
+    expect(find((i) => i.category === "done").status).toBe("unclear");
+    expect(find((i) => /logo/.test(i.text)).status).toBe("unclear");
+  });
+  it("adds no feature for the chosen template", () => {
+    const look = p.items.filter((i) => i.ref);
+    expect(look.map((i) => i.category)).toEqual(["style"]);
+  });
+  it("gives every line its own id", () => {
+    expect(new Set(p.items.map((i) => i.id)).size).toBe(p.items.length);
   });
   it("makes a valid file, and catches a changed quote when it is opened", () => {
     expect(ProjectSchema.safeParse(JSON.parse(JSON.stringify(p))).success).toBe(true);
     const bad = structuredClone(p);
-    bad.items[0].quote = "Build an online shop";
+    const at = bad.items.findIndex((i) => i.quote === a.goalNote);
+    bad.items[at].quote = "Build an online shop";
     const r = recheckFile(bad);
     expect(r.fixed).toBe(1);
-    expect(r.project.items[0].status).toBe("unclear");
+    expect(r.project.items[at].status).toBe("unclear");
   });
 });

@@ -60,6 +60,8 @@ export const ItemSchema = z.object({
   /** The client's own test for "finished". Never written by the AI. */
   check: z.string().max(1000),
   note: z.string().max(500),
+  /** Id of the website template the client chose, if this item is about one. */
+  ref: z.string().max(60).default(""),
   clientApproval: z.enum(["stated", "approved", "pending"]),
   freelancerApproval: z.enum(["pending", "approved"]),
 });

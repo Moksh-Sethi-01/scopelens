@@ -10,7 +10,7 @@ import type { Blocked, Change, Item, Project, RawChange, RawItem, Source } from 
 export const newId = (p = "i") => p + Math.random().toString(36).slice(2, 9);
 
 export function blankItem(over: Partial<Item>): Item {
-  return { id: newId(), category: "other", status: "unclear", text: "", owner: "unknown", origin: "none", sourceId: null, quote: "", start: null, end: null, question: "", check: "", note: "", clientApproval: "pending", freelancerApproval: "pending", ...over };
+  return { id: newId(), category: "other", status: "unclear", text: "", owner: "unknown", origin: "none", sourceId: null, quote: "", start: null, end: null, question: "", check: "", note: "", ref: "", clientApproval: "pending", freelancerApproval: "pending", ...over };
 }
 
 const DEFAULT_QUESTION = (quote: string) => `Can you tell me more about “${quote}”?`;

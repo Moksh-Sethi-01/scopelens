@@ -1,0 +1,849 @@
+[
+ {
+  "id": "hair-salon",
+  "slug": "undertone",
+  "brand": [
+   "Undertone"
+  ],
+  "name": "Undertone",
+  "what": "Hair salon",
+  "kind": "beauty",
+  "mood": "Loud red, torn paper",
+  "parts": {
+   "services": [
+    "shades",
+    "cut"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "team": [
+    "chairs"
+   ],
+   "work": [
+    "transform"
+   ],
+   "about": [
+    "consult"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "nail-salon",
+  "slug": "glaze",
+  "brand": [
+   "Glaze"
+  ],
+  "name": "Glaze",
+  "what": "Nail studio",
+  "kind": "beauty",
+  "mood": "Glossy orange",
+  "parts": {
+   "services": [
+    "finishes"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "team": [
+    "artists"
+   ],
+   "about": [
+    "studio"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "bakery",
+  "slug": "okapi",
+  "brand": [
+   "Okapi Bakehouse",
+   "Okapi"
+  ],
+  "name": "Okapi",
+  "what": "Bakery and café",
+  "kind": "food",
+  "mood": "Playful, candy colours",
+  "parts": {
+   "services": [
+    "oven",
+    "cakes"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "about": [
+    "why",
+    "shift"
+   ],
+   "shop": [
+    "gift"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "burger-restaurant",
+  "slug": "dillys",
+  "brand": [
+   "Dilly's",
+   "Dilly’s",
+   "Dilly"
+  ],
+  "name": "Dilly’s",
+  "what": "Burger restaurant",
+  "kind": "food",
+  "mood": "Big photos, bottle green",
+  "parts": {
+   "services": [
+    "menu"
+   ],
+   "about": [
+    "smash",
+    "pickles"
+   ],
+   "work": [
+    "room"
+   ],
+   "events": [
+    "nights"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "talk",
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "juice-bar",
+  "slug": "brix",
+  "brand": [
+   "brix"
+  ],
+  "name": "Brix",
+  "what": "Juice bar",
+  "kind": "food",
+  "mood": "White space, one splash",
+  "parts": {
+   "services": [
+    "board"
+   ],
+   "about": [
+    "growers",
+    "press"
+   ],
+   "shop": [
+    "case"
+   ],
+   "reviews": [
+    "regulars"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "bubble-tea-shop",
+  "slug": "chewsday",
+  "brand": [
+   "Chewsday"
+  ],
+  "name": "Chewsday",
+  "what": "Bubble tea shop",
+  "kind": "food",
+  "mood": "Light and bouncy",
+  "parts": {
+   "services": [
+    "drinks",
+    "build"
+   ],
+   "about": [
+    "ritual"
+   ],
+   "reviews": [
+    "regulars"
+   ],
+   "shop": [
+    "drops"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "florist",
+  "slug": "moth-marigold",
+  "brand": [
+   "Moth & Marigold",
+   "Moth and Marigold"
+  ],
+  "name": "Moth & Marigold",
+  "what": "Flower shop",
+  "kind": "shop",
+  "mood": "Soft pink, rich photos",
+  "parts": {
+   "services": [
+    "season"
+   ],
+   "work": [
+    "work"
+   ],
+   "events": [
+    "events"
+   ],
+   "about": [
+    "growers"
+   ],
+   "news": [
+    "notes"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "sneaker-store",
+  "slug": "strade",
+  "brand": [
+   "STRADE",
+   "Strade"
+  ],
+  "name": "Strade",
+  "what": "Sneaker store",
+  "kind": "shop",
+  "mood": "Clean product grid",
+  "parts": {
+   "shop": [
+    "drop"
+   ],
+   "work": [
+    "lookbook"
+   ],
+   "services": [
+    "repair"
+   ],
+   "about": [
+    "stores"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "streetwear-brand",
+  "slug": "scrawl",
+  "brand": [
+   "SCRAWL",
+   "Scrawl"
+  ],
+  "name": "Scrawl",
+  "what": "Clothing brand",
+  "kind": "shop",
+  "mood": "Hand-drawn, cut-outs",
+  "parts": {
+   "shop": [
+    "drops"
+   ],
+   "about": [
+    "process"
+   ],
+   "team": [
+    "crew"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "toy-store",
+  "slug": "squiggle",
+  "brand": [
+   "Squiggle Toys",
+   "Squiggle"
+  ],
+  "name": "Squiggle",
+  "what": "Toy shop",
+  "kind": "shop",
+  "mood": "Bright, for kids",
+  "parts": {
+   "shop": [
+    "shelves",
+    "gifts"
+   ],
+   "services": [
+    "hospital"
+   ],
+   "events": [
+    "tinker"
+   ],
+   "about": [
+    "squad"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "perfumery",
+  "slug": "resin-cabinet",
+  "brand": [
+   "The Resin Cabinet",
+   "Resin Cabinet"
+  ],
+  "name": "The Resin Cabinet",
+  "what": "Perfume shop",
+  "kind": "shop",
+  "mood": "Dark, elegant serif",
+  "parts": {
+   "shop": [
+    "cabinet",
+    "blind-set"
+   ],
+   "services": [
+    "shelf"
+   ],
+   "about": [
+    "origins"
+   ],
+   "reviews": [
+    "noses"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "fitness",
+  "slug": "arcline",
+  "brand": [
+   "Arcline"
+  ],
+  "name": "Arcline",
+  "what": "Training club",
+  "kind": "fitness",
+  "mood": "Cool and precise",
+  "parts": {
+   "services": [
+    "disciplines"
+   ],
+   "team": [
+    "coaches"
+   ],
+   "events": [
+    "week"
+   ],
+   "reviews": [
+    "stories"
+   ],
+   "prices": [
+    "membership"
+   ],
+   "about": [
+    "method"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "group-fitness",
+  "slug": "highkick",
+  "brand": [
+   "Highkick Studio",
+   "Highkick"
+  ],
+  "name": "Highkick",
+  "what": "Fitness classes",
+  "kind": "fitness",
+  "mood": "Loud eighties",
+  "parts": {
+   "services": [
+    "classes"
+   ],
+   "team": [
+    "coaches"
+   ],
+   "events": [
+    "week"
+   ],
+   "prices": [
+    "passes"
+   ],
+   "reviews": [
+    "regulars"
+   ],
+   "about": [
+    "rewind"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "creative-agency",
+  "slug": "sillage",
+  "brand": [
+   "Sillage"
+  ],
+  "name": "Sillage",
+  "what": "Creative agency",
+  "kind": "creative",
+  "mood": "Huge type, film stills",
+  "parts": {
+   "work": [
+    "works",
+    "feature"
+   ],
+   "services": [
+    "expertise"
+   ],
+   "team": [
+    "crew"
+   ],
+   "about": [
+    "studio"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "design-studio",
+  "slug": "onda",
+  "brand": [
+   "Onda"
+  ],
+  "name": "Onda",
+  "what": "Design studio",
+  "kind": "creative",
+  "mood": "Dark with a violet glow",
+  "parts": {
+   "work": [
+    "work"
+   ],
+   "services": [
+    "capabilities"
+   ],
+   "about": [
+    "studio"
+   ],
+   "news": [
+    "journal"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "architecture",
+  "slug": "midblock",
+  "brand": [
+   "Midblock"
+  ],
+  "name": "Midblock",
+  "what": "Architecture office",
+  "kind": "creative",
+  "mood": "Calm blocks, sky blue",
+  "parts": {
+   "work": [
+    "buildings"
+   ],
+   "services": [
+    "register"
+   ],
+   "about": [
+    "studio"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "coding-school",
+  "slug": "refactor",
+  "brand": [
+   "Refactor"
+  ],
+  "name": "Refactor",
+  "what": "Coding school",
+  "kind": "classes",
+  "mood": "Structured, deep violet",
+  "parts": {
+   "services": [
+    "course"
+   ],
+   "team": [
+    "mentors"
+   ],
+   "work": [
+    "projects"
+   ],
+   "events": [
+    "week"
+   ],
+   "reviews": [
+    "stories"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "language-school",
+  "slug": "saylo",
+  "brand": [
+   "Saylo"
+  ],
+  "name": "Saylo",
+  "what": "Language school",
+  "kind": "classes",
+  "mood": "Friendly colour cards",
+  "parts": {
+   "services": [
+    "languages"
+   ],
+   "events": [
+    "week"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "reviews": [
+    "overheard"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "daycare",
+  "slug": "mallow-house",
+  "brand": [
+   "Mallow House"
+  ],
+  "name": "Mallow House",
+  "what": "Nursery",
+  "kind": "classes",
+  "mood": "Warm and rounded",
+  "parts": {
+   "services": [
+    "rooms"
+   ],
+   "about": [
+    "settling",
+    "garden"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "visit"
+   ]
+  }
+ },
+ {
+  "id": "boutique-hotel",
+  "slug": "ostro",
+  "brand": [
+   "Hotel Ostro",
+   "Ostro"
+  ],
+  "name": "Hotel Ostro",
+  "what": "Small hotel",
+  "kind": "events",
+  "mood": "Quiet, fine serif",
+  "parts": {
+   "services": [
+    "rooms",
+    "table"
+   ],
+   "about": [
+    "house"
+   ],
+   "work": [
+    "sea"
+   ],
+   "reviews": [
+    "guestbook"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "event",
+  "slug": "ondo",
+  "brand": [
+   "ONDO 온도",
+   "ONDO"
+  ],
+  "name": "Ondo",
+  "what": "Festival",
+  "kind": "events",
+  "mood": "Red heat, night-time",
+  "parts": {
+   "events": [
+    "lineup"
+   ],
+   "services": [
+    "zones"
+   ],
+   "work": [
+    "looks"
+   ],
+   "prices": [
+    "tickets"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "wedding-planner",
+  "slug": "aubade",
+  "brand": [
+   "Aubade"
+  ],
+  "name": "Aubade",
+  "what": "Wedding planner",
+  "kind": "events",
+  "mood": "Apricot, garden photos",
+  "parts": {
+   "services": [
+    "planning"
+   ],
+   "work": [
+    "weddings"
+   ],
+   "team": [
+    "planners"
+   ],
+   "reviews": [
+    "words"
+   ],
+   "news": [
+    "journal"
+   ],
+   "faq": [
+    "questions"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "accountant",
+  "slug": "tallyhouse",
+  "brand": [
+   "Tallyhouse Accountants",
+   "Tallyhouse"
+  ],
+  "name": "Tallyhouse",
+  "what": "Accountants",
+  "kind": "services",
+  "mood": "Black, orange and violet",
+  "parts": {
+   "services": [
+    "services"
+   ],
+   "prices": [
+    "fees"
+   ],
+   "team": [
+    "people"
+   ],
+   "reviews": [
+    "cases"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "home-renovation",
+  "slug": "squarefoot",
+  "brand": [
+   "Squarefoot"
+  ],
+  "name": "Squarefoot",
+  "what": "Builders",
+  "kind": "services",
+  "mood": "Blueprint on graph paper",
+  "parts": {
+   "services": [
+    "rooms"
+   ],
+   "prices": [
+    "pricing"
+   ],
+   "work": [
+    "projects"
+   ],
+   "reviews": [
+    "reviews",
+    "letter"
+   ],
+   "about": [
+    "method"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "car-detailing",
+  "slug": "vernis",
+  "brand": [
+   "Vernis"
+  ],
+  "name": "Vernis",
+  "what": "Car detailing",
+  "kind": "services",
+  "mood": "Black, thin lines",
+  "parts": {
+   "services": [
+    "treatments"
+   ],
+   "work": [
+    "work"
+   ],
+   "about": [
+    "studio"
+   ],
+   "reviews": [
+    "reviews"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ },
+ {
+  "id": "veterinary",
+  "slug": "burrow",
+  "brand": [
+   "Burrow Veterinary",
+   "Burrow"
+  ],
+  "name": "Burrow",
+  "what": "Vet clinic",
+  "kind": "services",
+  "mood": "Kind and clear",
+  "parts": {
+   "services": [
+    "care"
+   ],
+   "team": [
+    "team"
+   ],
+   "prices": [
+    "prices"
+   ],
+   "reviews": [
+    "patients"
+   ],
+   "about": [
+    "story"
+   ],
+   "faq": [
+    "faq"
+   ],
+   "contact": [
+    "contact"
+   ]
+  }
+ }
+]

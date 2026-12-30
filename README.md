@@ -6,17 +6,17 @@ Built by **Team Solomancer** (Moksh Sethi, solo) for the CodeOfDuty Hackathon by
 
 ## Try it in one minute
 
-1. Open the site, choose **Freelancer** and pick the "Salon website" sample.
-2. Press **Analyse request**. Click a highlighted phrase to find its item, or a quote to find its phrase.
+1. Open the site, choose **I'm a freelancer** and pick the "Salon website" sample.
+2. Press **Find what they want**. Click a highlighted phrase to find its item, or a quote to find its phrase.
 3. Look at **Brief**, **Checklist** and **Questions**. The online shop is listed as not included, and booking stays out of the checklist until the client says how it should work.
 4. Open **Client reply**, use the sample reply, and accept or hold each change.
-5. Choose **Client** to see the other side: six questions, a working booking preview and reference templates. The result opens in the freelancer view.
+5. Choose **I'm a client** to see the other side. Type a business name and it appears on a real website. Pick a look, tap the parts you need and try booking both ways. The brief fills in beside it, and the result opens in the freelancer view.
 
 ## What works
 
 **Freelancer:** paste one message; original and draft side by side; editable items; copyable brief, checklist and ranked questions; client replies shown as before and after; undo; print; save and open files; sorting by hand.
 
-**Client:** six plain questions, up to two follow-ups, two booking options that really work, three reference templates or a link, line-by-line approval, and a file any freelancer can open.
+**Client:** a guided brief where every step needs an answer, and "I'm not sure" is an answer you choose rather than a blank. It has 26 real website templates that run live with the client's own business name, sections that appear and disappear as the client picks them, two booking options that really work, a budget slider, a calendar, line-by-line approval, and sharing by copy, WhatsApp or file.
 
 ## How it works
 
@@ -48,9 +48,14 @@ The AI only suggests. Code decides what may enter the brief (`src/lib/verify.ts`
 | Gemini calls and prompts | `src/lib/gemini.ts` |
 | Basic mode without AI | `src/lib/basic.ts` |
 | Brief, checklist, question ranking | `src/lib/brief.ts` |
-| Client questions to brief | `src/lib/client-flow.ts` |
+| Client answers to brief, and what each step still needs | `src/lib/client-flow.ts` |
+| Live template preview | `src/components/SitePreview.tsx`, `scripts/template-bridge.js` |
 
-**Stack:** Next.js 16, React 19, TypeScript, Zod, the Gemini API and plain CSS. No database and no accounts.
+### Live templates
+
+Each template is its author's original page plus one small script (`scripts/template-bridge.js`). It runs in a sandboxed frame with its own security policy, so it can't read the brief, send data or be framed by another site. The two sides only pass short messages: the business name, which sections to keep, and where to scroll. `scripts/import-templates.mjs` rebuilds the folder from the original repositories. A chosen template is recorded as a style guide and never adds a feature to the brief.
+
+**Stack:** Next.js 16, React 19, TypeScript, Zod, Motion, the Gemini API and plain CSS. No database and no accounts.
 
 ## Run it
 
@@ -64,7 +69,7 @@ npm run dev                  # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm test` | 39 automated tests |
+| `npm test` | 43 automated tests |
 | `npm run check:gemini` | sends one sample to Gemini and prints the result |
 | `npm run eval` | scores basic mode on the sample requests |
 | `npm run eval -- gemini fresh` | scores Gemini on the newest set |
@@ -96,15 +101,17 @@ The mistakes were then fixed, so later scores on that set aren't a fair test. Ge
 - The AI and the rules can both misread a message. A person must check the brief.
 - Basic mode understands English only, and handles long or unusual sentences less well.
 - Booking is the only feature with a working preview.
+- The templates' own words, prices and photos are examples, and are in English. A reference link the client pastes is recorded but can't be previewed.
 - Work is saved in one browser. Moving it to another device needs the downloaded file.
 - The request limit is per running server, so it is a guard against accidents, not attacks.
 
 ## Privacy
 
-Messages go to this site's server and, when a key is set, to Google's Gemini. On the unpaid tier Google may use submitted text, so use made-up requests or remove private details. The app never logs client text.
+Messages go to this site's server and, when a key is set, to Google's Gemini. On the unpaid tier Google may use submitted text, so use made-up requests or remove private details. The app never logs client text. On the client side, answers stay in the browser, except a short summary without the business name, sent once to suggest up to two follow-up questions. Template previews load photos from Unsplash and fonts from Google.
 
 ## Credits and AI use
 
 - ChatGPT and Claude were used to plan the project. Claude wrote much of the code in this repository, working from the Round 1 plan.
-- [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons Clause (licence in `src/components/reactbits`): FloatingLines on the home page, DotField behind the start pages, SpotlightCard for the example and the two entry cards, and GlareHover on the reference templates. Moving artwork is switched off for people who prefer less motion.
-- Fonts: DM Sans and Inter, through Fontsource, under the SIL Open Font License.
+- Website templates by [8B](https://8b.com), MIT licence. Each folder in `public/templates` keeps its licence and the author's notice and footer credit. Photos are from Unsplash, listed in `public/templates/CREDITS.md`.
+- [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons Clause (licence in `src/components/reactbits`): DriftWall on the home page, ElasticSlider for the budget, ClickSpark in the client steps, GlareHover on the templates and SpotlightCard on the three checks. The default icons were removed from ElasticSlider.
+- Icons: Lucide (ISC). Fonts: Gabarito and Onest, through Fontsource, under the SIL Open Font License.

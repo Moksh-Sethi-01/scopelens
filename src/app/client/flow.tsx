@@ -1,147 +1,291 @@
 "use client";
+import { ArrowLeft, Bed, Briefcase, CalendarCheck, Check, Dumbbell, GraduationCap, Images, KeyRound, MapPin, Megaphone, MessageCircle, Palette, Scissors, ShoppingBag, Tag, Utensils, type LucideIcon } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookingPreview } from "@/components/BookingPreview";
+import { Calendar } from "@/components/Calendar";
 import { Copy } from "@/components/Copy";
-import { Dots, GlareHover } from "@/components/ReactBits";
-import { briefText, display, sections } from "@/lib/brief";
-import { CORE, NO_CHOICES, projectFromAnswers, type Choices, type Question } from "@/lib/client-flow";
+import { ClickSpark, ElasticSlider } from "@/components/ReactBits";
+import { Devices, Sheet } from "@/components/Sheet";
+import { SitePreview } from "@/components/SitePreview";
+import { TemplateCard } from "@/components/TemplateCard";
+import { briefText, display } from "@/lib/brief";
+import { CURRENCIES, EMPTY, gap, GOALS, HOW, longDate, money, PARTS, projectFromClient, STEP_NAMES, stepsFor, STOPS, summary, SUPPLY, type Answers, type Currency, type FollowUp, type GoalKey, type Step } from "@/lib/client-flow";
 import { download, loadSaved, save } from "@/lib/store";
-import type { Category, Project } from "@/lib/types";
+import { KINDS, templateById, templateCode, templatePage, TEMPLATES, type Kind, type Part } from "@/lib/templates";
+import type { Item, Project } from "@/lib/types";
 
-const TEMPLATES = [
-  { name: "Clean", about: "White space, small colour touches" },
-  { name: "Bold", about: "Big blocks of warm colour" },
-  { name: "Gallery", about: "Dark, with pictures first" },
-] as const;
+const DRAFT = "scopelens.client.v1";
+const GROUND: Record<Step, string> = { start: "#ffd23f", look: "#ccb6ff", goals: "#8ce5b4", how: "#9bd5ff", parts: "#ffa892", supply: "#ffd23f", money: "#8ce5b4", date: "#9bd5ff", finish: "#ccb6ff", review: "#ffd23f" };
+const KIND_ICON: Record<Kind, LucideIcon> = { beauty: Scissors, food: Utensils, shop: ShoppingBag, fitness: Dumbbell, creative: Palette, classes: GraduationCap, events: Bed, services: Briefcase };
+const GOAL_ICON: Record<GoalKey, LucideIcon> = { book: CalendarCheck, ask: MessageCircle, prices: Tag, see: Images, buy: ShoppingBag, find: MapPin, news: Megaphone, login: KeyRound };
+const GOAL_PART: Record<GoalKey, Part | "top"> = { book: "contact", ask: "contact", prices: "prices", see: "work", buy: "shop", find: "contact", news: "news", login: "top" };
+
+function guessCurrency(): Currency {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  return /Calcutta|Kolkata/.test(zone) ? "INR" : zone === "Europe/London" ? "GBP" : zone.startsWith("Europe/") ? "EUR" : "USD";
+}
+const has = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function ClientFlow() {
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [title, setTitle] = useState("");
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [extra, setExtra] = useState<Question[]>([]);
-  const [asking, setAsking] = useState(false);
-  const [choices, setChoices] = useState<Choices>(NO_CHOICES);
+  const calm = useReducedMotion();
+  const [a, setA] = useState<Answers>(EMPTY);
+  const [step, setStep] = useState<Step>("start");
+  const [loaded, setLoaded] = useState(false);
+  const [flood, setFlood] = useState({ x: 0, y: 0, dir: 1 });
+  const [nudge, setNudge] = useState(0);
+  const [show, setShow] = useState<{ part: string; n: number } | null>(null);
+  const [side, setSide] = useState<"site" | "brief">("site");
+  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const [sheet, setSheet] = useState(false);
+  const [tryOn, setTryOn] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const [approved, setApproved] = useState<Record<string, boolean>>({});
+  const [thinking, setThinking] = useState(false);
   const [replace, setReplace] = useState(false);
+  const askedFor = useRef("");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const set = (over: Partial<Answers>) => { setNudge(0); setA((x) => ({ ...x, ...over })); };
 
-  const list = [...CORE, ...extra];
-  const Q = list.length; // steps: 0 start, 1..Q questions, Q+1 booking, Q+2 look, Q+3 review
-  const total = Q;
-  const q = step >= 1 && step <= Q ? list[step - 1] : null;
+  // Pick up where they left off, or start from a template chosen on the home page.
+  useEffect(() => {
+    const look = templateById(new URLSearchParams(window.location.search).get("look"));
+    let start: Answers = { ...EMPTY, currency: guessCurrency() };
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as { a: Answers; step: Step } | null;
+      if (d?.a && typeof d.a.name === "string" && Array.isArray(d.a.goals)) {
+        start = { ...start, ...d.a, supply: { ...EMPTY.supply, ...d.a.supply } };
+        if (!look && stepsFor(start).includes(d.step)) setStep(d.step);
+      }
+    } catch {}
+    if (look) start = { ...start, kind: look.kind, look: look.id };
+    setA(start);
+    if (window.innerWidth < 700) setDevice("phone");
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem(DRAFT, JSON.stringify({ a, step })); } catch {}
+  }, [a, step, loaded]);
 
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     window.scrollTo({ top: 0 });
-    heading.current?.focus();
-  }, [step]);
+    const t = setTimeout(() => heading.current?.focus({ preventScroll: true }), calm ? 0 : 260);
+    return () => clearTimeout(t);
+  }, [step, calm]);
 
-  const wantsBooking = /\b(?:book|appointment|reserv|slot|schedule)/i.test(Object.values(answers).join(" "));
+  const steps = stepsFor(a);
+  const at = steps.indexOf(step);
+  const missing = gap(step, a);
+  const firstGap = steps.findIndex((s) => gap(s, a));
 
-  const next = async () => {
-    if (step === CORE.length && !extra.length) {
-      setAsking(true);
-      try {
-        const res = await fetch("/api/followups", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers: CORE.map((c) => ({ key: c.key, question: c.question, answer: answers[c.key] ?? "" })) }), signal: AbortSignal.timeout(30_000) });
-        const data = (await res.json()) as { questions?: { category: Category; question: string }[] };
-        const more = (data.questions ?? []).slice(0, 2).map((x, n) => ({ key: `extra${n + 1}`, category: x.category, label: "Follow-up", question: x.question, hint: "Leave it open if you’re not sure" }));
-        setExtra(more);
-      } catch {
-        // Follow-ups are optional. Carry on without them.
-      }
-      setAsking(false);
-    }
-    setStep((s) => s + 1);
+  const go = (to: Step, e?: { clientX: number; clientY: number }) => {
+    setFlood({ x: e?.clientX || window.innerWidth * 0.3, y: e?.clientY || window.innerHeight * 0.85, dir: steps.indexOf(to) >= at ? 1 : -1 });
+    setNudge(0);
+    setSide(to === "review" ? "site" : side);
+    setStep(to);
+    if (to === "review") followUps();
   };
-  // After the last question, skip nothing: booking comes next, with a clear way out.
+  const next = (e?: { clientX: number; clientY: number }) => (missing ? setNudge((n) => n + 1) : go(steps[at + 1], e));
 
-  const base = useMemo(() => projectFromAnswers(title ? `Website for ${title}` : "", list.map((x) => ({ q: x, answer: answers[x.key] ?? "" })), choices), [title, answers, extra, choices]); // eslint-disable-line react-hooks/exhaustive-deps
-  const keyOf = (i: { text: string; category: string }) => `${i.category}|${i.text}`;
-  const project: Project = { ...base, items: base.items.map((i) => (i.status === "confirmed" && approved[keyOf(i)] ? { ...i, clientApproval: "approved" as const } : i)) };
-  const confirmed = project.items.filter((i) => i.status === "confirmed" || i.status === "excluded");
+  /** One request, only when the answers changed. The questions are optional: if this fails the brief still works. */
+  const followUps = async () => {
+    const answers = summary(a);
+    const key = JSON.stringify(answers);
+    if (askedFor.current === key) return;
+    askedFor.current = key;
+    setThinking(true);
+    try {
+      const res = await fetch("/api/followups", { method: "POST", headers: { "content-type": "application/json" }, body: key.startsWith("[") ? `{"answers":${key}}` : "{}", signal: AbortSignal.timeout(28_000) });
+      const data = (await res.json()) as { questions?: Omit<FollowUp, "answer">[] };
+      setA((x) => ({ ...x, extra: (data.questions ?? []).slice(0, 2).map((q) => ({ ...q, answer: x.extra.find((o) => o.question === q.question)?.answer ?? "" })) }));
+    } catch {}
+    setThinking(false);
+  };
+
+  const project: Project = useMemo(() => {
+    const p = projectFromClient(a, step);
+    return { ...p, items: p.items.map((i) => (i.status === "confirmed" && approved[i.id] ? { ...i, clientApproval: "approved" as const } : i)) };
+  }, [a, step, approved]);
+  const clear = project.items.filter((i) => i.status === "confirmed" || i.status === "excluded");
   const open = project.items.filter((i) => i.status === "unclear" || i.status === "missing");
 
+  const picked = templateById(a.look);
+  const shown = picked ?? TEMPLATES.find((t) => t.kind === a.kind) ?? TEMPLATES[0];
+  const lacking = picked ? PARTS.filter((p) => a.parts.includes(p.key) && !picked.parts[p.key]) : [];
+  const keep = a.parts.length ? [...a.parts, "contact"] : null;
+  // Their own trade first, then others whose mood might suit them.
+  const list = [...TEMPLATES].sort((x, y) => Number(y.kind === a.kind) - Number(x.kind === a.kind)).slice(0, all ? undefined : 6);
+  const chosenElsewhere = picked && !list.includes(picked) ? picked : null;
+  const trying = templateById(tryOn);
+
+  const again = () => {
+    try { localStorage.removeItem(DRAFT); } catch {}
+    setA({ ...EMPTY, currency: a.currency });
+    setApproved({});
+    askedFor.current = "";
+    go("start");
+  };
   const openAsFreelancer = () => {
     if (loadSaved() && !replace) return setReplace(true);
     save(project);
     router.push("/freelancer");
   };
 
-  return (
-    <div className="page narrow co flow">
-      <Dots side="client" />
-      {step === 0 && (
-        <form onSubmit={(e) => { e.preventDefault(); setStep(1); }}>
-          <h1 ref={heading} tabIndex={-1}>Tell a freelancer what you need, in plain words</h1>
-          <p className="lead">Six short questions, then you can try features before you choose. You don’t need any technical words, and you can leave anything open.</p>
-          <label htmlFor="biz">What’s your business or project called?</label>
-          <input id="biz" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Optional" autoComplete="off" />
-          <div className="acts"><button className="btn sun big">Start</button></div>
-          <p className="small">Your answers stay in this browser tab. They’re also sent to ScopeLens once, and to Google’s Gemini when the AI is on, to pick up to two follow-up questions. Please leave out private details.</p>
-        </form>
-      )}
+  const h1 = (text: string, sub?: string) => <><h1 ref={heading} tabIndex={-1}>{text}</h1>{sub && <p className="lead">{sub}</p>}</>;
+  const pick = (on: boolean, click: () => void, label: string, Icon?: LucideIcon) => (
+    <button type="button" key={label} className="pick" aria-pressed={on} onClick={click}>{Icon && <Icon size={26} strokeWidth={2.2} aria-hidden="true" />}<span>{label}</span><i aria-hidden="true"><Check size={16} strokeWidth={3.4} /></i></button>
+  );
+  const unsure = (on: boolean, click: () => void, label: string) => <button type="button" className="unsure" aria-pressed={on} onClick={click}>{label}</button>;
 
-      {q && (
-        <form key={q.key} onSubmit={(e) => { e.preventDefault(); if (!asking) next(); }}>
-          <p className="prog" aria-live="polite">Question {step} of {total}</p>
-          <progress max={total} value={step} aria-label="Progress" />
-          <h1 ref={heading} tabIndex={-1}><label htmlFor="ans">{q.question}</label></h1>
-          <textarea id="ans" rows={3} maxLength={600} value={answers[q.key] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.key]: e.target.value })} aria-describedby="hint" />
-          <p id="hint" className="small">{q.hint}</p>
-          {q.choices && <div className="chips">{q.choices.map((c) => <button type="button" key={c} aria-pressed={answers[q.key] === c} onClick={() => setAnswers({ ...answers, [q.key]: c })}>{c}</button>)}</div>}
-          <div className="acts"><button className="btn sun big" disabled={asking}>{asking ? "Checking for follow-ups…" : (answers[q.key] ?? "").trim() ? "Continue" : "Leave open and continue"}</button><button type="button" className="btn ghost" onClick={() => setStep(step - 1)}>Back</button></div>
-        </form>
-      )}
+  const stops = STOPS[a.currency];
+  const stopAt = a.budget ? Math.max(1, stops.findIndex((s) => s >= a.budget!) + 1 || stops.length) : 0;
 
-      {step === Q + 1 && (
-        <section>
-          <h1 ref={heading} tabIndex={-1}>{wantsBooking ? "Try two ways for customers to book" : "Will customers book something with you?"}</h1>
-          <p className="lead">{wantsBooking ? "Use both as if you were a customer, then choose. Choosing one adds only that one feature." : "If so, try both ways and choose one. If not, skip this."}</p>
-          <BookingPreview chosen={choices.booking === "approve" || choices.booking === "instant" ? choices.booking : null} onChoose={(m) => setChoices({ ...choices, booking: m })} />
-          <div className="chips"><button type="button" aria-pressed={choices.booking === "other"} onClick={() => setChoices({ ...choices, booking: "other" })}>Something else</button><button type="button" aria-pressed={choices.booking === "unsure"} onClick={() => setChoices({ ...choices, booking: "unsure" })}>Not sure</button><button type="button" aria-pressed={choices.booking === null} onClick={() => setChoices({ ...choices, booking: null, bookingNote: "" })}>We don’t need booking</button></div>
-          {choices.booking === "other" && <><label htmlFor="bnote">How should it work instead?</label><textarea id="bnote" rows={2} maxLength={500} value={choices.bookingNote} onChange={(e) => setChoices({ ...choices, bookingNote: e.target.value })} /></>}
-          <div className="acts"><button type="button" className="btn sun big" onClick={() => setStep(step + 1)}>Continue</button><button type="button" className="btn ghost" onClick={() => setStep(step - 1)}>Back</button></div>
-        </section>
-      )}
+  const body = {
+    start: () => <>
+      {h1("What’s your business called?", "Type the name and watch it land on a real website.")}
+      <label className="vh" htmlFor="biz">Business or project name</label>
+      <input id="biz" className="huge" value={a.name} maxLength={50} onChange={(e) => set({ name: e.target.value })} placeholder="Your business name" autoComplete="organization" />
+      <h2>What kind of business is it?</h2>
+      <div className="picks">{KINDS.map((k) => pick(a.kind === k.key, () => set({ kind: k.key, look: a.look }), k.label, KIND_ICON[k.key]))}</div>
+    </>,
+    look: () => <>
+      {h1("Which site feels like yours?", "These are real, working websites. Open one to scroll through it with your name on it. Your freelancer uses it as a guide for the look only.")}
+      <div className="wall">{[...(chosenElsewhere ? [chosenElsewhere] : []), ...list].map((t) => <TemplateCard key={t.id} t={t} chosen={a.look === t.id} onOpen={() => { setDevice(window.innerWidth < 700 ? "phone" : "desktop"); setTryOn(t.id); }} />)}</div>
+      <div className="acts">{!all && <button type="button" className="btn ghost" onClick={() => setAll(true)}>Show all {TEMPLATES.length} sites</button>}<button type="button" className="btn ghost" aria-pressed={a.look === "link"} onClick={() => set({ look: a.look === "link" ? null : "link" })}>I have my own link</button>{unsure(a.look === "any", () => set({ look: a.look === "any" ? null : "any" }), "I don’t mind the look")}</div>
+      {a.look === "link" && <div className="own"><label htmlFor="lk">Paste the site you like</label><input id="lk" inputMode="url" value={a.link} maxLength={300} onChange={(e) => set({ link: e.target.value })} placeholder="example.com" /><label htmlFor="lkn">What do you like about it?</label><input id="lkn" value={a.linkNote} maxLength={300} onChange={(e) => set({ linkNote: e.target.value })} placeholder="The big photos, the colours" /></div>}
+    </>,
+    goals: () => <>
+      {h1("What should people do on your site?", "Pick everything you need on day one.")}
+      <div className="picks">{GOALS.map((g) => pick(a.goals.includes(g.key), () => {
+        const goals = has(a.goals, g.key);
+        set({ goals, done: a.done.filter((d) => GOALS.find((x) => x.done === d) === undefined || goals.some((k) => GOALS.find((x) => x.key === k)!.done === d)), ...(goals.includes(g.key) ? {} : g.key === "book" ? { booking: null, bookingNote: "" } : g.key === "buy" ? { buy: null } : g.key === "ask" ? { ask: null } : g.key === "login" ? { loginNote: "" } : {}) });
+        if (goals.includes(g.key)) setShow({ part: GOAL_PART[g.key], n: Date.now() });
+      }, g.label, GOAL_ICON[g.key]))}</div>
+      <label htmlFor="gn">Something else? Say it your way</label>
+      <textarea id="gn" rows={2} maxLength={400} value={a.goalNote} onChange={(e) => set({ goalNote: e.target.value })} />
+    </>,
+    how: () => <>
+      {h1("How should that work?", "Each of these can be built in more than one way, and the price can change with it.")}
+      {a.goals.includes("book") && <section className="how"><h2>Booking: try both, then choose</h2>
+        <BookingPreview kind={a.kind ?? "beauty"} chosen={a.booking === "approve" || a.booking === "instant" ? a.booking : null} onChoose={(m) => set({ booking: m })} />
+        <div className="acts"><button type="button" className="btn ghost" aria-pressed={a.booking === "other"} onClick={() => set({ booking: "other" })}>It works another way</button>{unsure(a.booking === "unsure", () => set({ booking: "unsure" }), "I’m not sure yet")}</div>
+        {a.booking === "other" && <><label htmlFor="bn">How should it work?</label><textarea id="bn" rows={2} maxLength={400} value={a.bookingNote} onChange={(e) => set({ bookingNote: e.target.value })} /></>}
+      </section>}
+      {(["buy", "ask"] as const).map((k) => a.goals.includes(k) && <section className="how" key={k}><h2>{HOW[k].question}</h2>
+        <div className="picks wide">{HOW[k].options.map((o) => pick(a[k] === o[0], () => set({ [k]: o[0] }), o[1]))}</div>{unsure(a[k] === "unsure", () => set({ [k]: "unsure" }), "I’m not sure yet")}</section>)}
+      {a.goals.includes("login") && <section className="how"><h2><label htmlFor="ln">Who logs in, and what do they do there?</label></h2><input id="ln" value={a.loginNote} maxLength={300} onChange={(e) => set({ loginNote: e.target.value })} placeholder="Members see their timetable" />{unsure(a.loginNote === "Not sure yet", () => set({ loginNote: a.loginNote === "Not sure yet" ? "" : "Not sure yet" }), "I’m not sure yet")}</section>}
+    </>,
+    parts: () => <>
+      {h1("Build your page", "Tap a part to add it. The site keeps only what you pick.")}
+      <div className="blocks">{PARTS.map((p) => pick(a.parts.includes(p.key), () => {
+        const parts = has(a.parts, p.key);
+        set({ parts });
+        if (parts.includes(p.key)) setShow({ part: p.key, n: Date.now() });
+      }, p.label))}</div>
+      {lacking.length > 0 && <p className="hint">The {picked!.name} template has no part for {lacking.map((p) => p.label.toLowerCase()).join(" or ")}, so you won’t see it here. It’s still in your brief, and your freelancer would add it.</p>}
+      <label htmlFor="pn">Any other part?</label>
+      <input id="pn" value={a.partNote} maxLength={300} onChange={(e) => set({ partNote: e.target.value })} />
+      <label htmlFor="av">Is there anything you don’t want?</label>
+      <input id="av" value={a.avoid} maxLength={300} onChange={(e) => set({ avoid: e.target.value })} placeholder="No online shop for now" />
+    </>,
+    supply: () => <>
+      {h1("Who brings what?", "Settle it now, and nobody waits on the other later.")}
+      <div className="deal">{SUPPLY.map((s) => <fieldset key={s.key}><legend>{s.label}</legend>{([["us", "We have it"], ["them", "Freelancer makes it"], ["unsure", "Not sure"]] as const).map(([k, label]) => <button type="button" key={k} aria-pressed={a.supply[s.key] === k} onClick={() => set({ supply: { ...a.supply, [s.key]: k } })}>{label}</button>)}</fieldset>)}</div>
+    </>,
+    money: () => <>
+      {h1("What’s the most you’d spend?", "A real number gets you a real plan. It’s a limit, not a promise.")}
+      <div className="cash">
+        <select aria-label="Currency" value={a.currency} onChange={(e) => set({ currency: e.target.value as Currency, budget: null })}>{Object.entries(CURRENCIES).map(([k, s]) => <option key={k} value={k}>{s} {k}</option>)}</select>
+        <label className="vh" htmlFor="amt">Highest budget</label>
+        <input id="amt" inputMode="numeric" value={a.budget && !a.budgetOpen ? a.budget.toLocaleString(a.currency === "INR" ? "en-IN" : "en-GB") : ""} placeholder="0" onChange={(e) => set({ budget: Math.min(99_999_999, Number(e.target.value.replace(/\D/g, ""))) || null, budgetOpen: false })} />
+      </div>
+      <ElasticSlider label="Highest budget" value={a.budgetOpen ? 0 : stopAt} max={stops.length} onChange={(v) => set({ budget: v ? stops[Math.round(v) - 1] : null, budgetOpen: false })} format={(v) => (v ? money(a.currency, stops[Math.round(v) - 1] ?? 0) : "Not set")} />
+      <p className="ends"><span>{money(a.currency, stops[0])}</span><span>{money(a.currency, stops[stops.length - 1])}</span></p>
+      {unsure(a.budgetOpen, () => set({ budgetOpen: !a.budgetOpen, budget: null }), "I’d rather discuss it")}
+    </>,
+    date: () => <>
+      {h1(a.date && !a.dateOpen ? longDate(a.date) : "When should it be live?", a.date && !a.dateOpen ? "Everyone reads this the same way. “Next Friday” they wouldn’t." : "Pick a day.")}
+      <Calendar key={a.dateOpen ? "open" : "day"} value={a.date} onPick={(date) => set({ date, dateOpen: false })} />
+      {unsure(a.dateOpen, () => set({ dateOpen: !a.dateOpen, date: "" }), "There’s no fixed date")}
+    </>,
+    finish: () => <>
+      {h1("How will you know it’s ready?", "These become the checks you both use at the end.")}
+      <div className="picks wide">{[...GOALS.filter((g) => a.goals.includes(g.key)).map((g) => g.done), "It works on phones and laptops"].map((d) => pick(a.done.includes(d), () => set({ done: has(a.done, d), doneOpen: false }), d))}</div>
+      <label htmlFor="dn">Or in your own words</label>
+      <textarea id="dn" rows={2} maxLength={400} value={a.doneNote} onChange={(e) => set({ doneNote: e.target.value, doneOpen: false })} />
+      {unsure(a.doneOpen, () => set({ doneOpen: !a.doneOpen, done: [], doneNote: "" }), "I’m not sure yet")}
+    </>,
+    review: () => <>
+      {h1(`${a.name.trim() || "Your"} brief is ready`, "Tick each line that’s right. To change one, tap its step at the top.")}
+      <article className="sheet-paper">
+        <ul className="lines">{clear.map((i, n) => <motion.li key={i.id} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: calm ? 0 : Math.min(n * 0.07, 1.2) }}><label><input type="checkbox" checked={!!approved[i.id]} onChange={(e) => setApproved({ ...approved, [i.id]: e.target.checked })} /><span className={i.status}>{i.status === "excluded" && <b>Not included: </b>}{display(i)}</span></label></motion.li>)}</ul>
+        {clear.length > 1 && <button type="button" className="btn small" onClick={() => setApproved(Object.fromEntries(clear.map((i) => [i.id, true])))}>All of these are right</button>}
+        {open.some((i) => !a.extra.some((x) => x.question === i.question)) && <><h2>Left open on purpose</h2><ul className="opens">{open.filter((i) => !a.extra.some((x) => x.question === i.question)).map((i) => <li key={i.id}>{i.question || i.text}</li>)}</ul></>}
+      </article>
+      {thinking && <p className="hint" role="status">Checking what a freelancer would still ask…</p>}
+      {a.extra.length > 0 && <section className="extra"><h2>Your freelancer will probably ask</h2>{a.extra.map((x, n) => <div key={x.question}><label htmlFor={`x${n}`}>{x.question}</label><input id={`x${n}`} value={x.answer} maxLength={400} placeholder="Optional" onChange={(e) => setA({ ...a, extra: a.extra.map((y, k) => (k === n ? { ...y, answer: e.target.value } : y)) })} /></div>)}</section>}
+      <h2>Send it to any freelancer</h2>
+      <div className="acts"><Copy text={briefText(project)} label="Copy the brief" kind="btn big" /><a className="btn ghost big" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(briefText(project))}`}>Send on WhatsApp</a><button type="button" className="btn ghost big" onClick={() => download(project)}>Download file</button></div>
+      {picked && <p className="small">The {picked.name} template is free under the MIT licence, so your freelancer can start from its <a href={templateCode(picked)} target="_blank" rel="noreferrer">real code</a>.</p>}
+      <p className="small">The file opens in ScopeLens’s freelancer side with every choice and your exact words. <button type="button" className="link" onClick={openAsFreelancer}>{replace ? "Replace my saved freelancer work and open it" : "See it there now"}</button>{replace && " There’s already a saved brief there."}</p>
+    </>,
+  } satisfies Record<Step, () => React.ReactNode>;
 
-      {step === Q + 2 && (
-        <section>
-          <h1 ref={heading} tabIndex={-1}>“I want a site like this”</h1>
-          <p className="lead">Pick the look you like most. It guides the design only. It isn’t copied, and it never adds features.</p>
-          <div className="temps" role="group" aria-label="Reference templates">{TEMPLATES.map((t) => (
-            <GlareHover key={t.name}><button type="button" aria-pressed={choices.template === t.name} onClick={() => setChoices({ ...choices, template: choices.template === t.name ? null : t.name })}>
-              <span className={`mini ${t.name.toLowerCase()}`} aria-hidden="true"><i /><i /><i /><i /><i /></span><b>{t.name}</b><span>{t.about}</span>
-            </button></GlareHover>))}</div>
-          <label htmlFor="lk">Or paste a link to a site you like</label>
-          <input id="lk" inputMode="url" value={choices.link} maxLength={300} onChange={(e) => setChoices({ ...choices, link: e.target.value })} placeholder="https://" />
-          <label htmlFor="lkn">What do you like about it?</label>
-          <input id="lkn" value={choices.linkNote} maxLength={300} onChange={(e) => setChoices({ ...choices, linkNote: e.target.value })} placeholder="For example: the big photos" />
-          <div className="acts"><button type="button" className="btn sun big" onClick={() => setStep(step + 1)}>{choices.template || choices.link ? "Continue" : "Skip"}</button><button type="button" className="btn ghost" onClick={() => setStep(step - 1)}>Back</button></div>
-        </section>
-      )}
-
-      {step === Q + 3 && (
-        <section>
-          <h1 ref={heading} tabIndex={-1}>Check your brief, then share it</h1>
-          <p className="lead">Tick each line that’s right. Go back to change anything.</p>
-          <div className="panel">
-            {confirmed.length ? <ul className="appr">{confirmed.map((i) => {
-              const k = keyOf(i);
-              return <li key={k}><label><input type="checkbox" checked={!!approved[k]} onChange={(e) => setApproved({ ...approved, [k]: e.target.checked })} /><span>{i.status === "excluded" && <b>Not included: </b>}{display(i)}{i.note && <small>{i.note}</small>}</span></label></li>;
-            })}</ul> : <p>You left everything open. That’s fine: the freelancer will see exactly what to ask.</p>}
-            {confirmed.length > 1 && <button type="button" className="btn small" onClick={() => setApproved(Object.fromEntries(confirmed.map((i) => [keyOf(i), true])))}>All of these are right</button>}
-            {open.length > 0 && <><h2>Still open</h2><ul className="opens">{open.map((i) => <li key={i.id}>{i.question || i.text}</li>)}</ul></>}
-          </div>
-          <h2>Share it with any freelancer</h2>
-          <div className="acts"><Copy text={briefText(project)} label="Copy the brief" kind="btn sun" /><button type="button" className="btn" onClick={() => download(project)}>Download ScopeLens file</button><button type="button" className="btn ghost" onClick={() => setStep(step - 1)}>Back</button></div>
-          <p className="small">The freelancer can open the file at this site and carry on from where you stopped, with your exact words.</p>
-          <details><summary>See the full brief</summary><div className="panel doc">{sections(project).map((s) => s.items.length > 0 && <section key={s.key}><h3>{s.title}</h3><ul>{s.items.map((i) => <li key={i.id}>{display(i)}{s.key === "open" && <em> To be confirmed</em>}</li>)}</ul></section>)}</div></details>
-          <p className="note">Trying ScopeLens on your own? <button type="button" className="link" onClick={openAsFreelancer}>{replace ? "Replace my saved freelancer work and open it" : "Open this brief in the freelancer view"}</button>{replace && <span> There’s already a saved brief there.</span>}</p>
-        </section>
-      )}
+  const brief = (
+    <div className="mini-brief" tabIndex={0} role="region" aria-label="Your brief so far">
+      <h2>{a.name.trim() ? `Website for ${a.name.trim()}` : "Your brief"}</h2>
+      {project.items.length === 0 && <p>It fills in as you answer.</p>}
+      <ul><AnimatePresence initial={false}>{[...clear, ...open].map((i) => <motion.li key={i.id} layout="position" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className={i.status}>{line(i)}</motion.li>)}</AnimatePresence></ul>
     </div>
   );
+  const stage = (
+    <div className="stage">
+      <div className="stage-bar">
+        <div className="seg" role="group" aria-label="Show">{(["site", "brief"] as const).map((k) => <button type="button" key={k} aria-pressed={side === k} onClick={() => setSide(k)}>{k === "site" ? "Your site" : <>Your brief <motion.b key={project.items.length} initial={{ scale: 1.7 }} animate={{ scale: 1 }}>{project.items.length}</motion.b></>}</button>)}</div>
+        {side === "site" && <Devices device={device} set={setDevice} />}
+      </div>
+      <div className="stage-body">{side === "site" ? <SitePreview id={shown.id} name={a.name} parts={keep} show={show} device={device} /> : brief}</div>
+      {side === "site" && <p className="stage-note">{picked ? <>{picked.name} template by <a href={templatePage(picked)} target="_blank" rel="noreferrer">8B</a>. The words and photos are examples.</> : a.look === "link" ? "An example only. Your brief points to the site you pasted." : "An example for now. You choose yours in the next step."}</p>}
+    </div>
+  );
+
+  if (!loaded) return <div className="flow" />;
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className={`flow at-${step}`} style={{ "--g": GROUND[step] } as React.CSSProperties}>
+        <div className="ground" aria-hidden="true"><AnimatePresence initial={false}><motion.i key={step} style={{ background: GROUND[step] }} initial={{ clipPath: calm ? "none" : `circle(0px at ${flood.x}px ${flood.y}px)` }} animate={{ clipPath: calm ? "none" : `circle(2600px at ${flood.x}px ${flood.y}px)` }} exit={{ opacity: 1, transition: { duration: 0.9 } }} transition={{ duration: calm ? 0 : 0.85, ease: [0.5, 0, 0.2, 1] }} /></AnimatePresence></div>
+        <ol className="trail" aria-label="Steps">{steps.map((s, n) => <li key={s} className={n < at ? "past" : n === at ? "now" : ""}><button type="button" disabled={n > (firstGap < 0 ? steps.length : firstGap)} aria-current={n === at ? "step" : undefined} onClick={(e) => n !== at && go(s, e)}>{STEP_NAMES[s]}</button></li>)}</ol>
+        <div className="split">
+          <div className="ask-side">
+            <AnimatePresence mode="wait" initial={false} custom={flood.dir}>
+              <motion.div key={step} className="q" custom={flood.dir}
+                variants={{ in: (d: number) => ({ opacity: 0, x: 90 * d, rotate: 1.2 * d }), on: { opacity: 1, x: 0, rotate: 0 }, out: (d: number) => ({ opacity: 0, x: -70 * d, transition: { duration: 0.16 } }) }}
+                initial="in" animate="on" exit="out" transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                onKeyDown={(e: React.KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key === "Enter" && step !== "review" && t.tagName === "INPUT" && !t.closest("form")) { e.preventDefault(); next(); } }}>
+                <ClickSpark>{body[step]()}</ClickSpark>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          {step !== "look" && <aside className="site-side" aria-label="Live preview">{stage}</aside>}
+        </div>
+        <div className="dock">
+          {nudge > 0 && missing && <motion.p key={nudge} className="nudge" role="alert" initial={{ x: 0 }} animate={{ x: [0, -9, 8, -5, 3, 0] }} transition={{ duration: 0.4 }}>{missing}</motion.p>}
+          {at > 0 && <button type="button" className="round big" aria-label="Back" onClick={(e) => go(steps[at - 1], e)}><ArrowLeft size={24} aria-hidden="true" /></button>}
+          {step !== "look" && <button type="button" className="btn ghost see" onClick={() => setSheet(true)}>See my site</button>}
+          {step !== "review" ? <button type="button" className={`btn go ${missing ? "wait" : ""}`} onClick={(e) => next(e)}>{at === steps.length - 2 ? "See my brief" : "Continue"}</button> : <button type="button" className="btn ghost" onClick={again}>Start over</button>}
+        </div>
+        <Sheet open={sheet} onClose={() => setSheet(false)} label="Your site and brief so far">{stage}</Sheet>
+        <Sheet open={!!trying} onClose={() => setTryOn(null)} label={trying ? `${trying.what} site` : "Site"} bar={trying && <><p><b>{trying.what}</b> {trying.mood}</p><Devices device={device} set={setDevice} /><button type="button" className="btn small" onClick={() => { set({ look: trying.id }); setTryOn(null); }}>Use this look</button></>}>
+          {trying && <><div className="stage-body"><SitePreview id={trying.id} name={a.name} device={device} /></div><p className="stage-note">Free template by <a href={templatePage(trying)} target="_blank" rel="noreferrer">8B</a>, MIT licence. Its words, prices and photos are examples.</p></>}
+        </Sheet>
+      </div>
+    </MotionConfig>
+  );
 }
+
+const line = (i: Item) => (i.status === "excluded" ? `Not included: ${display(i)}` : i.status === "missing" ? i.question : display(i));

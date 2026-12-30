@@ -1,13 +1,16 @@
 "use client";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Copy } from "@/components/Copy";
-import { Dots } from "@/components/ReactBits";
+import { TemplateVideo } from "@/components/TemplateCard";
 import { NAMES, Original } from "@/components/Original";
 import { SAMPLE_REPLY, SAMPLES } from "@/lib/bank";
 import { briefText, checklist, checklistText, display, isBooking, questions, questionsText, sections } from "@/lib/brief";
 import { download, loadSaved, openFile, save } from "@/lib/store";
 import { CATEGORIES, MAX_MESSAGE, type Blocked, type Category, type Change, type Engine, type Item, type Project, type Source, type Status } from "@/lib/types";
+import { templateById, templateCode, templatePage } from "@/lib/templates";
+import { sentences } from "@/lib/text";
 import { applyChanges, blankItem, checkAnalysis, newId } from "@/lib/verify";
 
 const TABS = [["review", "Review"], ["brief", "Brief"], ["checklist", "Checklist"], ["questions", "Questions"], ["reply", "Client reply"]] as const;
@@ -77,7 +80,8 @@ export function Workspace() {
     setReplyText("");
     setActive(null);
     setTab("review");
-    requestAnimationFrame(() => top.current?.focus());
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => top.current?.focus({ preventScroll: true }));
   };
 
   const analyse = async () => {
@@ -85,7 +89,9 @@ export function Workspace() {
     setError("");
     setNotice("");
     try {
-      const r = await post<{ engine: Engine; limited: boolean; source: Source; items: Item[]; blocked: Blocked[]; uncovered: string[] }>("/api/analyse", { message });
+      // The highlighter gets at least a moment on screen, so the change from message to brief is easy to follow.
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const [r] = await Promise.all([post<{ engine: Engine; limited: boolean; source: Source; items: Item[]; blocked: Blocked[]; uncovered: string[] }>("/api/analyse", { message }), new Promise((ok) => setTimeout(ok, calm ? 0 : 1500))]);
       begin({ app: "scopelens", version: 2, title: "Project brief", createdAt: new Date().toISOString(), engine: r.engine, sources: [r.source], items: r.items, blocked: r.blocked, uncovered: r.uncovered, asked: [], held: [] });
       if (r.limited) setNotice("You’ve made a lot of requests, so this one used basic mode. The AI is back in about ten minutes.");
     } catch (e) {
@@ -122,7 +128,7 @@ export function Workspace() {
     setProject(null);
     setPast([]);
     setReply(null);
-    setNotice("Saved work deleted from this browser. Your message is back in the box below.");
+    setNotice("Saved work deleted from this browser." + (project?.sources.some((s) => s.kind === "message") ? " Your message is back in the box below." : ""));
   };
 
   const readReply = async () => {
@@ -161,30 +167,37 @@ export function Workspace() {
 
   if (!project)
     return (
-      <div className="page narrow">
-        <Dots side="freelancer" />
-        <h1 ref={top} tabIndex={-1}>Paste a client’s message</h1>
-        <p className="lead">One chat or email is enough. You’ll get a draft brief, a checklist and the questions worth asking.</p>
-        {notice && <p className="ok" role="status">{notice}</p>}
-        <form className="paste" onSubmit={(e) => { e.preventDefault(); if (!busy) analyse(); }}>
-          <label htmlFor="msg">Client’s message</label>
-          <textarea id="msg" value={message} onChange={(e) => setMessage(e.target.value)} rows={8} maxLength={MAX_MESSAGE + 500} placeholder="Hi, we need a website for our salon…" aria-describedby="msg-note" />
-          <p id="msg-note" className="small">Remove names and private details first. <Link href="/#privacy">Why?</Link> <span className="count">{message.length.toLocaleString("en")} / {MAX_MESSAGE.toLocaleString("en")}</span></p>
-          {error && <p className="err" role="alert">{error}</p>}
-          <div className="acts"><button className="btn sun big" disabled={busy}>{busy ? "Reading the message…" : "Analyse request"}</button><button type="button" className="btn ghost" onClick={byHand} disabled={busy}>Sort it by hand</button></div>
-        </form>
-        <h2 className="h-small">Or try a sample</h2>
-        <div className="chips">{SAMPLES.map((s) => <button type="button" key={s.name} onClick={() => { setMessage(s.text); setError(""); document.getElementById("msg")?.focus(); }}>{s.name}</button>)}</div>
-        <h2 className="h-small">Did a client send you a ScopeLens file?</h2>
-        {input}<label htmlFor="open-file" className="btn ghost">Open a brief file</label>
+      <div className="page pasting">
+        <div className="p-say">
+          <h1 ref={top} tabIndex={-1}>Drop the client’s message here</h1>
+          <p className="lead">One chat or email is enough. You’ll get a draft brief, a checklist and the questions worth asking.</p>
+        </div>
+        <div className="p-more">
+          <h2>Or start with one of these</h2>
+          <div className="chips samples">{SAMPLES.map((s) => <button type="button" key={s.name} onClick={() => { setMessage(s.text); setError(""); document.getElementById("msg")?.focus({ preventScroll: true }); }}>{s.name}</button>)}</div>
+          <h2>Did a client send you a ScopeLens file?</h2>
+          <div className="acts" style={{ marginTop: 14 }}>{input}<label htmlFor="open-file" className="btn ghost small">Open a brief file</label></div>
+        </div>
+        <div className="p-form">
+          {notice && <p className="ok" role="status">{notice}</p>}
+          <form className="paste" onSubmit={(e) => { e.preventDefault(); if (!busy) analyse(); }}>
+            <label htmlFor="msg">Client’s message</label>
+            <textarea id="msg" value={message} onChange={(e) => { setMessage(e.target.value); setError(""); }} rows={9} maxLength={MAX_MESSAGE + 500} placeholder="Hi, we need a website for our salon…" aria-describedby="msg-note" />
+            <p id="msg-note" className="small">Remove names and private details first. <Link href="/#privacy">Why?</Link> <span className="count">{message.length.toLocaleString("en")} / {MAX_MESSAGE.toLocaleString("en")}</span></p>
+            {error && <p className="err" role="alert">{error}</p>}
+            <div className="acts"><button className="btn big" disabled={busy || message.trim().length < 8}>{busy ? "Reading…" : "Find what they want"}</button><button type="button" className="btn ghost" onClick={byHand} disabled={busy || message.trim().length < 8}>Sort it by hand</button></div>
+            {busy && <div className="scan" role="status"><p aria-hidden="true">{sentences(message.slice(0, 900)).map((x, n) => <span key={n} style={{ "--tint": ["#8ce5b4", "#ffd23f", "#ffa892", "#9bd5ff"][n % 4], animationDelay: `${n * 0.22}s` } as React.CSSProperties}>{x.text} </span>)}</p><b>Reading every sentence…</b></div>}
+          </form>
+        </div>
       </div>
     );
 
   const counts = Object.fromEntries(ORDER.map((s) => [s, project.items.filter((i) => i.status === s).length])) as Record<Status, number>;
+  const look = project.items.map((i) => templateById(i.ref)).find(Boolean);
   const uncoveredNow = project.uncovered.filter((u) => !project.items.some((i) => i.quote === u));
 
   return (
-    <div className="page work">
+    <MotionConfig reducedMotion="user"><div className="page work">
       <div className="head">
         <div>
           <h1 ref={top} tabIndex={-1} className="vh">Project brief workspace</h1>
@@ -205,6 +218,7 @@ export function Workspace() {
 
       <div className="cols">
         <aside className="left" aria-label="Original client text">
+          {look && <div className="lookref"><TemplateVideo id={look.id} /><div><h2>They want it to feel like this</h2><p>{look.name}, {look.what.toLowerCase()}. <a href={templatePage(look)} target="_blank" rel="noreferrer">See it live</a> or <a href={templateCode(look)} target="_blank" rel="noreferrer">get the code</a> (free, MIT licence).</p></div></div>}
           {project.sources.map((s) => (
             <section key={s.id}>
               <h2>{s.label}</h2>
@@ -225,9 +239,9 @@ export function Workspace() {
             setTab(TABS[n][0]);
             document.getElementById(`tab-${TABS[n][0]}`)?.focus();
           }}>
-            {TABS.map(([k, name]) => <button key={k} id={`tab-${k}`} role="tab" type="button" aria-selected={tab === k} aria-controls="panel" tabIndex={tab === k ? 0 : -1} onClick={() => { setTab(k); setError(""); }}>{name}</button>)}
+            {TABS.map(([k, name]) => <button key={k} id={`tab-${k}`} role="tab" type="button" aria-selected={tab === k} aria-controls="panel" tabIndex={tab === k ? 0 : -1} onClick={() => { setTab(k); setError(""); }}>{tab === k && <motion.i layoutId="tab" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}{name}</button>)}
           </div>
-          <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel">
+          <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel"><motion.div key={tab} initial={{ opacity: 0, x: 26 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
             {tab === "review" && <Review project={project} counts={counts} uncovered={uncoveredNow} active={active} setActive={setActive} edit={edit} update={update} />}
             {tab === "brief" && <Brief project={project} setActive={setActive} />}
             {tab === "checklist" && <Checklist project={project} edit={edit} setActive={setActive} />}
@@ -240,10 +254,10 @@ export function Workspace() {
                 addHeld={(i) => update((p) => ({ ...p, held: p.held.filter((h) => h.id !== i.id), items: [...p.items, { ...i, freelancerApproval: "approved" }] }))}
                 dropHeld={(i) => update((p) => ({ ...p, held: p.held.filter((h) => h.id !== i.id) }))} />
             )}
-          </div>
+          </motion.div></div>
         </div>
       </div>
-    </div>
+    </div></MotionConfig>
   );
 }
 
@@ -283,7 +297,7 @@ function Review({ project, counts, uncovered, active, setActive, edit, update }:
           <div className="g-head"><h3>{NAMES[s]}</h3><span>{HELP[s]}</span>
             {s === "confirmed" && pending > 0 && <button type="button" className="btn small" onClick={() => update((p) => ({ ...p, items: p.items.map((i) => (i.status === "confirmed" ? { ...i, freelancerApproval: "approved" } : i)) }))}>Approve all {confirmed.length}</button>}
           </div>
-          <ul className="items">{project.items.filter((i) => i.status === s).map((i) => <Row key={i.id} i={i} on={active === i.id} pick={() => setActive(active === i.id ? null : i.id)} edit={edit} drop={() => update((p) => ({ ...p, items: p.items.filter((x) => x.id !== i.id) }))} />)}</ul>
+          <ul className="items"><AnimatePresence initial={false}>{project.items.filter((i) => i.status === s).map((i) => <Row key={i.id} i={i} on={active === i.id} pick={() => setActive(active === i.id ? null : i.id)} edit={edit} drop={() => update((p) => ({ ...p, items: p.items.filter((x) => x.id !== i.id) }))} />)}</AnimatePresence></ul>
         </section>
       ))}
       <AddItem add={(i) => update((p) => ({ ...p, items: [...p.items, i] }))} />
@@ -296,32 +310,35 @@ function Row({ i, on, pick, edit, drop }: { i: Item; on: boolean; pick: () => vo
   const [text, setText] = useState(i.text);
   useEffect(() => setText(i.text), [i.text]);
   const commit = () => (text.trim() && text.trim() !== i.text ? edit(i.id, { text: text.trim(), freelancerApproval: "approved" }) : setText(i.text));
+  const [open, setOpen] = useState(false);
+  const missing = i.status === "missing";
+  const answered = () => edit(i.id, { status: "confirmed", text: answer.trim(), origin: "freelancer", question: "", owner: i.category === "content" ? "client" : i.category === "feature" || i.category === "pages" ? "freelancer" : "unknown", check: i.category === "done" ? answer.trim() : "", freelancerApproval: "approved", note: `Answer to “${i.question}”`.slice(0, 480) });
   return (
-    <li id={`item-${i.id}`} className={`item ${i.status} ${on ? "on" : ""}`} onFocusCapture={() => !on && i.start !== null && pick()}>
+    <motion.li layout="position" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} id={`item-${i.id}`} className={`item ${i.status} ${on ? "on" : ""}`} onFocusCapture={() => !on && i.start !== null && pick()}>
       <div className="i-top">
-        <span className="cat">{CATEGORY_NAMES[i.category]}</span>
-        {i.status === "missing" ? <p className="i-text">{i.text}</p> : <textarea className="i-text" rows={Math.min(4, Math.ceil(text.length / 60) || 1)} aria-label={`${CATEGORY_NAMES[i.category]}, ${NAMES[i.status]}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />}
+        <div className="i-main">
+          <span className="cat">{CATEGORY_NAMES[i.category]}</span>
+          {open && !missing ? <textarea className="i-text" rows={Math.min(4, Math.ceil(text.length / 60) || 1)} aria-label={`${CATEGORY_NAMES[i.category]}, ${NAMES[i.status]}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /> : <p className="i-text">{i.text}</p>}
+          {i.quote && i.quote !== i.text && <button type="button" className="quote" onClick={pick} aria-pressed={on}>{i.origin === "quote" ? `“${i.quote}”` : i.quote}</button>}
+          {!i.quote && !i.note && i.origin === "freelancer" && <p className="i-note">Added by you.</p>}
+          {i.note && <p className="i-note">{i.note}</p>}
+          {i.question && (i.status === "unclear" || missing) && <p className="i-q"><b>Ask:</b> {i.question}</p>}
+          {i.check && i.check !== i.text && <p className="i-q"><b>Done when:</b> {i.check}</p>}
+        </div>
+        {i.status === "confirmed" && <button type="button" className={`btn small ghost ${i.freelancerApproval === "approved" ? "okd" : ""}`} aria-pressed={i.freelancerApproval === "approved"} onClick={() => edit(i.id, { freelancerApproval: i.freelancerApproval === "approved" ? "pending" : "approved" })}>{i.freelancerApproval === "approved" ? "Approved" : "Approve"}</button>}
+        <button type="button" className="btn small ghost" aria-expanded={open} onClick={() => { if (open) commit(); setOpen(!open); }}>{open ? "Done" : missing ? "Answer" : "Edit"}<span className="vh"> {i.text}</span></button>
       </div>
-      {i.quote && <button type="button" className="quote" onClick={pick} aria-pressed={on}>{i.origin === "quote" ? `“${i.quote}”` : i.quote}</button>}
-      {!i.quote && !i.note && i.origin !== "none" && <p className="i-note">{i.origin === "choice" ? "The client chose this in a preview." : "Added by you."}</p>}
-      {i.note && <p className="i-note">{i.note}</p>}
-      {i.question && (i.status === "unclear" || i.status === "missing") && <p className="i-q"><b>Ask:</b> {i.question}</p>}
-      {i.check && <p className="i-q"><b>Done when:</b> {i.check}</p>}
-      <div className="i-acts">
-        {i.status === "missing" ? (
-          <form onSubmit={(e) => { e.preventDefault(); if (answer.trim()) edit(i.id, { status: "confirmed", text: answer.trim(), origin: "freelancer", question: "", owner: i.category === "content" ? "client" : i.category === "feature" || i.category === "pages" ? "freelancer" : "unknown", check: i.category === "done" ? answer.trim() : "", freelancerApproval: "approved", note: `Answer to “${i.question}”` }); }}>
-            <label className="vh" htmlFor={`a-${i.id}`}>Answer for {i.text}</label><input id={`a-${i.id}`} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Already know the answer? Type it" /><button className="btn small" disabled={!answer.trim()}>Add</button>
-          </form>
-        ) : (
-          <>
-            <label>Status <select value={i.status} onChange={(e) => { const status = e.target.value as Status; edit(i.id, { status, freelancerApproval: "approved", question: status === "unclear" ? i.question || `Can you tell me more about “${i.text}”?` : "", note: `You moved this from “${NAMES[i.status]}”.` }); }}>{ORDER.filter((s) => s !== "missing").map((s) => <option key={s} value={s}>{NAMES[s]}</option>)}</select></label>
-            <label>Who <select value={i.owner} onChange={(e) => edit(i.id, { owner: e.target.value as Item["owner"] })}><option value="freelancer">Freelancer</option><option value="client">Client</option><option value="unknown">Not set</option></select></label>
-            {i.status === "confirmed" && <label className="check"><input type="checkbox" checked={i.freelancerApproval === "approved"} onChange={(e) => edit(i.id, { freelancerApproval: e.target.checked ? "approved" : "pending" })} /> Approved</label>}
-          </>
-        )}
+      {open && missing && <form className="i-form" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) answered(); }}>
+        <label className="vh" htmlFor={`a-${i.id}`}>Answer for {i.text}</label><input id={`a-${i.id}`} autoFocus value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type what you already know" /><button className="btn small" disabled={!answer.trim()}>Add</button>
+      </form>}
+      {open && <div className="i-acts">
+        {!missing && <>
+          <label>Status <select value={i.status} onChange={(e) => { const status = e.target.value as Status; edit(i.id, { status, freelancerApproval: "approved", question: status === "unclear" ? i.question || `Can you tell me more about “${i.text}”?` : "", note: `You moved this from “${NAMES[i.status]}”.` }); }}>{ORDER.filter((s) => s !== "missing").map((s) => <option key={s} value={s}>{NAMES[s]}</option>)}</select></label>
+          <label>Who <select value={i.owner} onChange={(e) => edit(i.id, { owner: e.target.value as Item["owner"] })}><option value="freelancer">Freelancer</option><option value="client">Client</option><option value="unknown">Not set</option></select></label>
+        </>}
         <button type="button" className="link" onClick={drop}>Remove</button>
-      </div>
-    </li>
+      </div>}
+    </motion.li>
   );
 }
 
@@ -351,7 +368,7 @@ function Brief({ project, setActive }: { project: Project; setActive: (id: strin
             {s.items.length ? <ul>{s.items.map((i) => (
               <li key={i.id}>{display(i)}{s.key === "open" && <em> To be confirmed</em>}
                 {i.origin === "quote" && <button type="button" className="src" onClick={() => setActive(i.id)}>“{i.quote}”</button>}
-                {i.origin === "choice" && <span className="src">Client’s choice in a preview</span>}
+                {i.origin === "choice" && <span className="src">Picked by the client</span>}
                 {i.origin === "freelancer" && <span className="src">Added by the freelancer</span>}
                 {i.check && i.check !== i.text && <span className="when">Done when: {i.check}</span>}
               </li>))}</ul> : <p className="small">{s.empty}</p>}
@@ -397,7 +414,7 @@ function Questions({ project, edit, onSent, next }: { project: Project; edit: Ed
         <li key={i.id}><label className="vh" htmlFor={`q-${i.id}`}>Question about {i.text}</label><textarea id={`q-${i.id}`} rows={2} defaultValue={i.question} key={i.question} maxLength={400} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== i.question && edit(i.id, { question: e.target.value.trim() })} />
           <span className="small">About: {i.text}</span></li>))}</ol>
       {booking && <p className="note"><label className="check"><input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} /> Add a link so the client can try both booking options</label> <Link href="/preview/booking" target="_blank">See what they’ll see</Link></p>}
-      <div className="bar-top"><Copy text={text} label="Copy message" kind="btn sun" onCopied={() => onSent(ids)} /><a className="btn ghost small" href={`mailto:?subject=${encodeURIComponent(`Questions about ${project.title || "your project"}`)}&body=${encodeURIComponent(text)}`} onClick={() => onSent(ids)}>Open in email</a><button type="button" className="link" onClick={next}>I have the reply</button></div>
+      <div className="bar-top"><Copy text={text} label="Copy message" kind="btn" onCopied={() => onSent(ids)} /><a className="btn ghost small" href={`mailto:?subject=${encodeURIComponent(`Questions about ${project.title || "your project"}`)}&body=${encodeURIComponent(text)}`} onClick={() => onSent(ids)}>Open in email</a><button type="button" className="link" onClick={next}>I have the reply</button></div>
       {q.later.length > 0 && <section className="laterq"><h3>Saved for next time</h3><ul>{q.later.map((i) => <li key={i.id}>{i.question}</li>)}</ul></section>}
     </>
   );
@@ -428,7 +445,7 @@ function ReplyTab({ project, text, setText, busy, reply, read, apply, decide, ed
         })}</ul>
         {reply.uncovered.length > 0 && <p className="note"><b>Not matched to anything:</b> {reply.uncovered.map((u) => `“${u}”`).join(" ")} Add it by hand in Review if it matters.</p>}
         {reply.blocked.length > 0 && <p className="note"><b>Blocked by the source check:</b> {reply.blocked.map((b) => b.text).join("; ")}</p>}
-        <div className="bar-top"><button type="button" className="btn sun" onClick={apply} disabled={!Object.keys(reply.decisions).length || !reply.changes.length}>{yes ? `Apply ${yes} accepted` : "Finish without changes"}</button><button type="button" className="link" onClick={cancel}>Back to the reply</button>{left > 0 && <span className="small">{left} undecided. They’ll be left out.</span>}</div>
+        <div className="bar-top"><button type="button" className="btn" onClick={apply} disabled={!Object.keys(reply.decisions).length || !reply.changes.length}>{yes ? `Apply ${yes} accepted` : "Finish without changes"}</button><button type="button" className="link" onClick={cancel}>Back to the reply</button>{left > 0 && <span className="small">{left} undecided. They’ll be left out.</span>}</div>
       </>
     );
   }
@@ -437,7 +454,7 @@ function ReplyTab({ project, text, setText, busy, reply, read, apply, decide, ed
       <form className="replybox" onSubmit={(e) => { e.preventDefault(); if (!busy) read(); }}>
         <label htmlFor="reply">Paste the client’s reply</label>
         <textarea id="reply" rows={6} value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="bar-top"><button className="btn sun" disabled={busy || text.trim().length < 2}>{busy ? "Comparing with the brief…" : "Show proposed changes"}</button><button type="button" className="link" onClick={() => setText(SAMPLE_REPLY)}>Use a sample reply</button></div>
+        <div className="bar-top"><button className="btn" disabled={busy || text.trim().length < 2}>{busy ? "Comparing with the brief…" : "Show proposed changes"}</button><button type="button" className="link" onClick={() => setText(SAMPLE_REPLY)}>Use a sample reply</button></div>
         <p className="small">You’ll see each change before and after. Nothing is applied until you accept it.</p>
       </form>
       {project.held.length > 0 && <section className="held"><h3>On hold, not in the brief</h3><ul>{project.held.map((i) => <li key={i.id}><p>{i.text}</p><span className="src">“{i.quote}”</span><div className="pair"><button type="button" className="btn small ghost" onClick={() => addHeld(i)}>Add to the brief</button><button type="button" className="link" onClick={() => dropHeld(i)}>Remove</button></div></li>)}</ul></section>}
