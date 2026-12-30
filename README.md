@@ -16,7 +16,7 @@ Built by **Team Solomancer** (Moksh Sethi, solo) for the CodeOfDuty Hackathon by
 
 **Freelancer:** paste one message; original and draft side by side; editable items; copyable brief, checklist and ranked questions; client replies shown as before and after; undo; print; save and open files; sorting by hand.
 
-**Client:** a guided brief that shows each trade only its own templates and questions (a restaurant sees "Reserve a table" and "See the menu"). Every step needs an answer, and "I'm not sure" is an answer you choose rather than a blank. It has 72 real website templates, sorted by trade, that run live with the client's own business name, sections that appear and disappear as the client picks them, two booking options that really work, a budget slider, a calendar, line-by-line approval, and sharing by copy, WhatsApp or file.
+**Client:** a guided brief that shows each trade only its own templates and questions (a restaurant sees "Reserve a table" and "See the menu"). Every step needs an answer, and "I'm not sure" is an answer you choose rather than a blank. It has 72 real website templates, sorted by trade, that run live with the client's own business name, sections that appear and disappear as the client picks them, two booking options that really work, a budget slider, a calendar, line-by-line approval, and sharing by copy, WhatsApp or PDF. The PDF also carries the answers, so a freelancer can open it in ScopeLens.
 
 ## How it works
 
@@ -49,6 +49,7 @@ The AI only suggests. Code decides what may enter the brief (`src/lib/verify.ts`
 | Basic mode without AI | `src/lib/basic.ts` |
 | Brief, checklist, question ranking | `src/lib/brief.ts` |
 | Client answers to brief, and what each step still needs | `src/lib/client-flow.ts` |
+| The brief as a PDF, made in the browser | `src/lib/pdf.ts` |
 | Live template preview | `src/components/SitePreview.tsx`, `scripts/template-bridge.js` |
 
 ### Live templates
@@ -102,7 +103,7 @@ The mistakes were then fixed, so later scores on that set aren't a fair test. Ge
 - Basic mode understands English only, and handles long or unusual sentences less well.
 - Booking is the only feature with a working preview.
 - The templates' own words, prices and photos are examples, and are in English. A reference link the client pastes is recorded but can't be previewed.
-- Work is saved in one browser. Moving it to another device needs the downloaded file.
+- Work is saved in one browser. Moving it to another device needs the client's PDF or a saved work file.
 - The request limit is per running server, so it is a guard against accidents, not attacks.
 
 ## Privacy
@@ -114,4 +115,5 @@ Messages go to this site's server and, when a key is set, to Google's Gemini. On
 - ChatGPT and Claude were used to plan the project. Claude wrote much of the code in this repository, working from the Round 1 plan.
 - Website templates by [8B](https://8b.com), MIT licence. Each folder in `public/templates` keeps its licence and the author's notice and footer credit. Photos are from Unsplash, listed in `public/templates/CREDITS.md`.
 - [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons Clause (licence in `src/components/reactbits`): SideRays behind every page, DriftWall on the home page, ElasticSlider for the budget, ClickSpark in the client steps, GlareHover on the templates and SpotlightCard on the three checks. The default icons were removed from ElasticSlider.
-- Icons: Lucide (ISC). Font: Geist, through Fontsource, under the SIL Open Font License.
+- Icons: Lucide (ISC). Font: Geist, under the SIL Open Font License (licence in `public/fonts`).
+- PDFs are made with pdf-lib and fontkit (MIT).

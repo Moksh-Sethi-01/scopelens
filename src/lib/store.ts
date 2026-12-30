@@ -23,24 +23,35 @@ export function save(p: Project | null): boolean {
   }
 }
 
-export function download(p: Project) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }));
+const fileName = (p: Project) => (p.title || "Project brief").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() || "Project brief";
+/** Saves the working file, to carry on later or on another device. */
+export const download = (p: Project) => give(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), `${fileName(p)}.scopelens.json`);
+/** Saves a normal PDF. `carry` puts the answers inside it, so it can be opened in the freelancer side. */
+export async function downloadPdf(p: Project, carry = false) {
+  const { makePdf } = await import("./pdf");
+  give(new Blob([(await makePdf(p, { carry })) as BlobPart], { type: "application/pdf" }), `${fileName(p)}.pdf`);
+}
+
+function give(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${(p.title || "brief").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "brief"}.scopelens.json`;
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setTimeout(() => URL.revokeObjectURL(url), 20_000);
 }
 
 export async function openFile(file: File): Promise<{ project: Project; fixed: number }> {
-  if (file.size > 1_000_000) throw new Error("That file is too large to be a ScopeLens brief.");
+  if (file.size > 5_000_000) throw new Error("That file is too large to be a ScopeLens brief.");
   let json: unknown;
   try {
-    json = JSON.parse(await file.text());
+    const bytes = await file.arrayBuffer();
+    const isPdf = new TextDecoder("latin1").decode(bytes.slice(0, 5)) === "%PDF-";
+    json = JSON.parse(isPdf ? ((await (await import("./pdf")).readPdf(bytes)) ?? "") : new TextDecoder().decode(bytes));
   } catch {
-    throw new Error("That file isn’t a ScopeLens brief. Choose a file ending in .scopelens.json.");
+    throw new Error("That file isn’t a ScopeLens brief. Choose the PDF a client downloaded from ScopeLens, or a file ending in .scopelens.json.");
   }
   const ok = ProjectSchema.safeParse(json);
   if (!ok.success) throw new Error("That file isn’t a ScopeLens brief, or it has been damaged.");

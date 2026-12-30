@@ -12,7 +12,7 @@ import { SitePreview } from "@/components/SitePreview";
 import { TemplateCard } from "@/components/TemplateCard";
 import { briefText, display } from "@/lib/brief";
 import { changeKind, CURRENCIES, EMPTY, gap, goalsFor, longDate, money, partsFor, PAY, projectFromClient, STEP_NAMES, stepsFor, STOPS, summary, SUPPLY, type Answers, type Currency, type FollowUp, type GoalKey, type Step } from "@/lib/client-flow";
-import { download, loadSaved, save } from "@/lib/store";
+import { downloadPdf, loadSaved, save } from "@/lib/store";
 import { KINDS, templateById, templateCode, templatePage, TEMPLATES, templatesFor, type Kind, type Part } from "@/lib/templates";
 import type { Item, Project } from "@/lib/types";
 
@@ -43,6 +43,7 @@ export function ClientFlow() {
   const [approved, setApproved] = useState<Record<string, boolean>>({});
   const [thinking, setThinking] = useState(false);
   const [replace, setReplace] = useState(false);
+  const [pdf, setPdf] = useState<"" | "busy" | "failed">("");
   const askedFor = useRef("");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -133,6 +134,10 @@ export function ClientFlow() {
     setApproved({});
     askedFor.current = "";
     go("start");
+  };
+  const getPdf = async () => {
+    setPdf("busy");
+    try { await downloadPdf(project, true); setPdf(""); } catch { setPdf("failed"); }
   };
   const openAsFreelancer = () => {
     if (loadSaved() && !replace) return setReplace(true);
@@ -234,9 +239,10 @@ export function ClientFlow() {
       {thinking && <p className="hint" role="status">Checking what a freelancer would still ask…</p>}
       {a.extra.length > 0 && <section className="extra"><h2>Your freelancer will probably ask</h2>{a.extra.map((x, n) => <div key={x.question}><label htmlFor={`x${n}`}>{x.question}</label><input id={`x${n}`} value={x.answer} maxLength={400} placeholder="Optional" onChange={(e) => setA({ ...a, extra: a.extra.map((y, k) => (k === n ? { ...y, answer: e.target.value } : y)) })} /></div>)}</section>}
       <h2>Send it to any freelancer</h2>
-      <div className="acts"><Copy text={briefText(project)} label="Copy the brief" kind="btn big" /><a className="btn ghost big" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(briefText(project))}`}>Send on WhatsApp</a><button type="button" className="btn ghost big" onClick={() => download(project)}>Download file</button></div>
+      <div className="acts"><Copy text={briefText(project)} label="Copy the brief" kind="btn big" /><a className="btn ghost big" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(briefText(project))}`}>Send on WhatsApp</a><button type="button" className="btn ghost big" disabled={pdf === "busy"} onClick={getPdf}>{pdf === "busy" ? "Making your PDF…" : "Download PDF"}</button></div>
+      {pdf === "failed" && <p className="err" role="alert">The PDF couldn’t be made. Check your connection and try again, or copy the brief instead.</p>}
       {picked && <p className="small">The {picked.name} template is free under the MIT licence, so your freelancer can start from its <a href={templateCode(picked)} target="_blank" rel="noreferrer">real code</a>.</p>}
-      <p className="small">The file opens in ScopeLens’s freelancer side with every choice and your exact words. <button type="button" className="link" onClick={openAsFreelancer}>{replace ? "Replace my saved freelancer work and open it" : "See it there now"}</button>{replace && " There’s already a saved brief there."}</p>
+      <p className="small">Your freelancer can read the PDF like any other, or open it in ScopeLens to keep working on it. <button type="button" className="link" onClick={openAsFreelancer}>{replace ? "Replace my saved freelancer work and open it" : "See it there now"}</button>{replace && " There’s already a saved brief there."}</p>
     </>,
   } satisfies Record<Step, () => React.ReactNode>;
 

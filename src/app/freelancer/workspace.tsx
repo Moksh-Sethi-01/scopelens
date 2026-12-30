@@ -7,7 +7,7 @@ import { TemplateVideo } from "@/components/TemplateCard";
 import { NAMES, Original } from "@/components/Original";
 import { SAMPLE_REPLY, SAMPLES } from "@/lib/bank";
 import { briefText, checklist, checklistText, display, isBooking, questions, questionsText, sections } from "@/lib/brief";
-import { download, loadSaved, openFile, save } from "@/lib/store";
+import { download, downloadPdf, loadSaved, openFile, save } from "@/lib/store";
 import { CATEGORIES, MAX_MESSAGE, type Blocked, type Category, type Change, type Engine, type Item, type Project, type Source, type Status } from "@/lib/types";
 import { templateById, templateCode, templatePage } from "@/lib/templates";
 import { sentences } from "@/lib/text";
@@ -163,7 +163,7 @@ export function Workspace() {
 
   if (!ready) return <div className="page"><p className="lead">Loading…</p></div>;
 
-  const input = <input ref={file} type="file" accept=".json,application/json" className="vh" id="open-file" onChange={(e) => open(e.target.files?.[0])} />;
+  const input = <input ref={file} type="file" accept=".pdf,.json,application/pdf,application/json" className="vh" id="open-file" onChange={(e) => open(e.target.files?.[0])} />;
 
   if (!project)
     return (
@@ -175,8 +175,8 @@ export function Workspace() {
         <div className="p-more">
           <h2>Or start with one of these</h2>
           <div className="chips samples">{SAMPLES.map((s) => <button type="button" key={s.name} onClick={() => { setMessage(s.text); setError(""); document.getElementById("msg")?.focus({ preventScroll: true }); }}>{s.name}</button>)}</div>
-          <h2>Did a client send you a ScopeLens file?</h2>
-          <div className="acts" style={{ marginTop: 14 }}>{input}<label htmlFor="open-file" className="btn ghost small">Open a brief file</label></div>
+          <h2>Did a client send you a ScopeLens PDF?</h2>
+          <div className="acts" style={{ marginTop: 14 }}>{input}<label htmlFor="open-file" className="btn ghost small">Open their PDF</label></div>
         </div>
         <div className="p-form">
           {notice && <p className="ok" role="status">{notice}</p>}
@@ -207,12 +207,12 @@ export function Workspace() {
         </div>
         <div className="acts">
           <button type="button" className="btn ghost small" onClick={undo} disabled={!past.length}>Undo</button>
-          <button type="button" className="btn ghost small" onClick={() => download(project)}>Download file</button>
+          <button type="button" className="btn ghost small" onClick={() => download(project)}>Save work file</button>
           {input}<label htmlFor="open-file" className="btn ghost small">Open file</label>
           <button type="button" className="btn ghost small" onClick={remove}>Delete and start again</button>
         </div>
       </div>
-      {!saved && <p className="err" role="alert">This browser isn’t letting ScopeLens save. Download the file before you close the page.</p>}
+      {!saved && <p className="err" role="alert">This browser isn’t letting ScopeLens save. Save the work file before you close the page.</p>}
       {notice && <p className="ok" role="status">{notice} <button type="button" className="link" onClick={() => setNotice("")}>Dismiss</button></p>}
       {error && <p className="err" role="alert">{error}</p>}
 
@@ -259,6 +259,15 @@ export function Workspace() {
       </div>
     </div></MotionConfig>
   );
+}
+
+function PdfButton({ project }: { project: Project }) {
+  const [state, setState] = useState<"" | "busy" | "failed">("");
+  const make = async () => {
+    setState("busy");
+    try { await downloadPdf(project); setState(""); } catch { setState("failed"); }
+  };
+  return <><button type="button" className="btn ghost small" disabled={state === "busy"} onClick={make}>{state === "busy" ? "Making the PDF…" : "Download PDF"}</button>{state === "failed" && <span role="alert">The PDF couldn’t be made. Try again.</span>}</>;
 }
 
 type Edit = (id: string, over: Partial<Item>) => void;
@@ -359,7 +368,7 @@ function Brief({ project, setActive }: { project: Project; setActive: (id: strin
   const ok = done.filter((i) => i.freelancerApproval === "approved").length;
   return (
     <>
-      <div className="bar-top"><Copy text={text} label="Copy brief" /><button type="button" className="btn ghost small" onClick={() => window.print()}>Print or save as PDF</button><span className="small">{done.length ? `You’ve approved ${ok} of ${done.length} confirmed items` : ""}</span></div>
+      <div className="bar-top"><Copy text={text} label="Copy brief" /><PdfButton project={project} /><span className="small">{done.length ? `You’ve approved ${ok} of ${done.length} confirmed items` : ""}</span></div>
       <article className="doc">
         <h2>{project.title || "Project brief"}</h2>
         {sections(project).map((s) => (s.items.length || s.empty) && (

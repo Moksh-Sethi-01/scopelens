@@ -53,7 +53,7 @@ export default function Home() {
           <li><b>If the AI is off or fails:</b> ScopeLens switches to basic mode, which uses fixed rules, and says so on the page.</li>
           <li><b>Limits:</b> the AI and the rules can both misread a message. A person should always check the brief.</li>
         </ul>
-        <p className="small">Website templates by <a href="https://8b.com" rel="noreferrer" target="_blank">8B</a>, MIT licence, with photos from Unsplash (<a href="/templates/CREDITS.md">full credits</a>). SideRays, DriftWall, ElasticSlider, ClickSpark, GlareHover and SpotlightCard are from React Bits. Built with Next.js, Motion, Zod, Lucide icons and the Gemini API. ChatGPT and Claude helped plan and build this project.</p>
+        <p className="small">Website templates by <a href="https://8b.com" rel="noreferrer" target="_blank">8B</a>, MIT licence, with photos from Unsplash (<a href="/templates/CREDITS.md">full credits</a>). SideRays, DriftWall, ElasticSlider, ClickSpark, GlareHover and SpotlightCard are from React Bits. Built with Next.js, Motion, Zod, Lucide icons, pdf-lib and the Gemini API. ChatGPT and Claude helped plan and build this project.</p>
       </section>
     </div>
   );
