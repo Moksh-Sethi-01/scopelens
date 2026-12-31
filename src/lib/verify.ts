@@ -13,6 +13,7 @@ export function blankItem(over: Partial<Item>): Item {
   return { id: newId(), category: "other", status: "unclear", text: "", owner: "unknown", origin: "none", sourceId: null, quote: "", start: null, end: null, question: "", check: "", note: "", ref: "", clientApproval: "pending", freelancerApproval: "pending", ...over };
 }
 
+const PAGE_WORDS = /\b(?:pages?|sections?|screens?|tabs?|home|about|contact|services|gallery|pricing|prices|menu|faq|team|blog|news|portfolio)\b/i;
 const DEFAULT_QUESTION = (quote: string) => `Can you tell me more about “${quote}”?`;
 
 /** Checks one suggestion. Returns a safe item, or the reason it was blocked. */
@@ -24,6 +25,8 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
   const sentence = sentenceAt(source.text, found.start);
   const clause = clauses(sentence).filter((c) => found.start < c.end && found.end > c.start).map((c) => c.text).join(" ") || sentence.text;
   let { status, text, question } = raw;
+  // "Students can reserve a mat" is something the site does, not a page.
+  if (raw.category === "pages" && !PAGE_WORDS.test(quote)) raw = { ...raw, category: "feature" };
   let note = "";
 
   const invented = inventedDetails(text, source.text);

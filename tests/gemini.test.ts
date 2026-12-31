@@ -30,6 +30,13 @@ describe("Gemini route", () => {
     expect((await (await analyse(req({ message: MESSAGE }))).json()).engine).toBe("gemini");
     expect(f.mock.calls[0][0]).not.toBe(f.mock.calls[1][0]);
   });
+  it("waits and tries again when Google is overloaded", async () => {
+    const busy = () => new Response("overloaded", { status: 503 });
+    const f = vi.fn().mockResolvedValueOnce(busy()).mockResolvedValueOnce(busy()).mockResolvedValue(answer(good));
+    vi.stubGlobal("fetch", f);
+    expect((await (await analyse(req({ message: MESSAGE }))).json()).engine).toBe("gemini");
+    expect(f).toHaveBeenCalledTimes(3);
+  });
   it("tries Google's other JSON format when the first is refused", async () => {
     const f = vi.fn().mockResolvedValueOnce(new Response("bad field", { status: 400 })).mockResolvedValue(answer(good));
     vi.stubGlobal("fetch", f);
