@@ -152,6 +152,12 @@ describe("messy messages in basic mode", () => {
     const p = project(text, [raw({ category: "budget", text: "Tight budget", quote: "Budget is tight, around 20-25k" }), raw({ category: "deadline", text: "Launch date", quote: "Launch by 15 March" })]);
     expect(p.items.slice(0, 2).map((i) => i.text)).toEqual(["Budget is tight, around 20-25k", "Launch by 15 March"]);
   });
+  it("asks how orders work when the job itself is to take orders, and links “by then” to its date", () => {
+    const text = "I need a page to take orders. We open on 2 March and need it live by then.";
+    const p = project(text, [raw({ category: "deliverable", text: "A page to take orders", quote: "a page to take orders" }), raw({ category: "deadline", text: "Live by 2 March", quote: "need it live by then" })]);
+    expect(p.items.find((i) => i.text === "How online orders should work")?.status).toBe("unclear");
+    expect(p.items.find((i) => i.category === "deadline")).toMatchObject({ status: "confirmed", text: "Live by 2 March" });
+  });
   it("asks no page questions about a logo", () => {
     expect(one("Need a logo for my cake business.", "pages")).toEqual([]);
   });

@@ -58,7 +58,7 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
       status = "unclear";
       text = open.label;
       question = open.question;
-    } else if (raw.category === "deadline" && !isExactDate(clause)) {
+    } else if (raw.category === "deadline" && !isExactDate(clause) && !(/\bthen\b/i.test(clause) && isExactDate(sentence.text))) {
       status = "unclear";
       question = `Which exact date is “${dateWords(quote)}”?`;
     } else if (raw.category === "deadline" && isTentative(sentence.text)) {
@@ -138,6 +138,12 @@ export function checkAnalysis(raw: RawItem[], source: Source): Pick<Project, "it
     const it = result.item;
     const twin = items.find((x) => x.start === it.start && x.end === it.end && (x.category === it.category || x.status === it.status) || (x.text.toLowerCase() === it.text.toLowerCase() && x.status === it.status));
     if (!twin) items.push(it);
+  }
+  // "A page to take orders" names the job and also a feature that can be built in several ways.
+  for (const job of items.filter((i) => i.category === "deliverable" && i.status === "confirmed")) {
+    const open = ambiguous(job.quote);
+    if (open && !items.some((i) => i.question === open.question || (i.category === "feature" && open.match.test(i.quote))))
+      items.push(blankItem({ category: "feature", status: "unclear", text: open.label, origin: "quote", sourceId: source.id, quote: job.quote, start: job.start, end: job.end, question: open.question }));
   }
   const deadlineKnown = items.some((i) => i.category === "deadline");
   for (const v of vagueWords(source.text)) {

@@ -70,7 +70,7 @@ npm run dev                  # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm test` | 55 automated tests |
+| `npm test` | 56 automated tests |
 | `npm run check:gemini` | sends one sample to Gemini and prints the result |
 | `npm run eval` | scores basic mode on the sample requests |
 | `npm run eval -- gemini fresh` | scores Gemini on the newest set |
@@ -86,16 +86,17 @@ Then open `/api/health`. `"ai": true` means the key is set. Keep the key out of 
 
 ## Test results so far
 
-All requests are made up. Samples this small show direction, not proof. See `eval/first-run.txt`.
+All requests are made up. Samples this small show direction, not proof. Each column is a different set of six requests, scored once, so the columns can't be compared directly. See `eval/gemini-run.txt` and `eval/first-run.txt`.
 
-| Basic mode, first try on six requests it had never seen | |
-|---|---|
-| Details sorted correctly | 32 of 37 |
-| Exclusions caught | 6 of 6 |
-| Missing details reported | 14 of 15 |
-| Excluded or "maybe" work in a checklist | 0 |
+| | Gemini, on the live site | Basic mode |
+|---|---|---|
+| Details sorted correctly | 32 of 34 | 32 of 37 |
+| Exclusions caught | 6 of 6 | 6 of 6 |
+| Vague or open wishes flagged | 7 of 8 | 7 of 8 |
+| Missing details reported | 12 of 12 | 14 of 15 |
+| Excluded or "maybe" work confirmed | 0 | 0 |
 
-The mistakes were then fixed, so later scores on that set aren't a fair test. Gemini has not been scored yet.
+The mistakes were then fixed, so later scores on those sets aren't a fair test. In live tests Gemini answered in about 4 seconds. When Google is overloaded, ScopeLens retries and then falls back to basic mode.
 
 ## Known limits
 

@@ -6,12 +6,13 @@ import { checklist } from "../src/lib/brief";
 import { checkAnalysis, checkChanges } from "../src/lib/verify";
 import type { Project, Source } from "../src/lib/types";
 import { existsSync } from "node:fs";
-import { CASES as KNOWN, FRESH, REPLIES } from "./cases";
+import { CASES as KNOWN, FRESH, LIVE, REPLIES } from "./cases";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const useGemini = process.argv.includes("gemini");
 const fresh = process.argv.includes("fresh");
-const CASES = fresh ? FRESH : KNOWN;
+const live = process.argv.includes("live");
+const CASES = live ? LIVE : fresh ? FRESH : KNOWN;
 const verbose = process.argv.includes("-v");
 const src = (text: string): Source => ({ id: "s1", kind: "message", label: "Client message", text });
 const blank = { n: 0, right: 0, missing: 0, missingRight: 0, falseMissing: 0, leaks: 0, unsupported: 0, exclN: 0, exclRight: 0, vagueN: 0, vagueRight: 0 };
@@ -57,7 +58,7 @@ async function main() {
     console.log(`  missing details reported: ${t.missingRight}/${t.missing}   wrongly reported missing: ${t.falseMissing}`);
     console.log(`  excluded or "maybe" work in the checklist: ${t.leaks}   checklist items without a real quote: ${t.unsupported}`);
   }
-  if (!useGemini && !fresh) {
+  if (!useGemini && !fresh && !live) {
     let n = 0, right = 0;
     for (const r of REPLIES) {
       const project = projects.get(r.brief)!;
