@@ -72,6 +72,8 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
         status = "unclear"; // Nothing but a vague word, for example "Keep it simple".
         question = vague[0].question;
       } else text = withoutVague(text);
+      // A budget without its amount, or a date without its day, is no use to anyone. Show the client's words.
+      if ((raw.category === "budget" && hasAmount(quote) && !hasAmount(text)) || (raw.category === "deadline" && isExactDate(quote) && !isExactDate(text))) text = quote;
     }
   }
   if (status === "unclear" && !question.trim() && raw.category === "budget") question = NEEDS.budget.question;

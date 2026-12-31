@@ -147,6 +147,11 @@ describe("messy messages in basic mode", () => {
     expect(one("Need a website. Pages: home, services, team, contact.", "pages")).toMatchObject([{ status: "confirmed", quote: "home, services, team, contact" }]);
     expect(one("Need a website. I dont have photos yet.", "content")).toMatchObject([{ status: "unclear" }]);
   });
+  it("never drops the amount or the day from a summary", () => {
+    const text = "Budget is tight, around 20-25k. Launch by 15 March.";
+    const p = project(text, [raw({ category: "budget", text: "Tight budget", quote: "Budget is tight, around 20-25k" }), raw({ category: "deadline", text: "Launch date", quote: "Launch by 15 March" })]);
+    expect(p.items.slice(0, 2).map((i) => i.text)).toEqual(["Budget is tight, around 20-25k", "Launch by 15 March"]);
+  });
   it("asks no page questions about a logo", () => {
     expect(one("Need a logo for my cake business.", "pages")).toEqual([]);
   });

@@ -3,7 +3,8 @@ import { RawAnalysisSchema, RawFollowUpsSchema, RawReplySchema, type Project } f
 
 /** Server only. The key is read from the environment and never sent to the browser. */
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-export const MODELS = () => [...new Set([process.env.GEMINI_MODEL || "gemini-3.8-flash", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"])];
+/** The light model goes first: in live tests it answered in about 4 seconds, while the larger one ran past 16. */
+export const MODELS = () => [...new Set([process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash"])];
 export const hasKey = () => !!process.env.GEMINI_API_KEY?.trim();
 
 export class GeminiError extends Error {
@@ -12,14 +13,14 @@ export class GeminiError extends Error {
   }
 }
 
-/** Sorting a short message needs little reasoning, so the main model is asked to think less and answer sooner. */
+/** Sorting a short message needs little reasoning, so the larger model is asked to think less and answer sooner. */
 const SHAPES = ["quick", "mime", "format"] as const;
 type Shape = (typeof SHAPES)[number];
 let first = 0;
 
 function body(system: string, user: string, schema: unknown, s: Shape, model: string) {
   const generationConfig = s !== "format"
-    ? { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema, ...(s === "quick" && !model.includes("lite") ? { thinkingConfig: { thinkingLevel: "low" } } : {}) }
+    ? { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema, ...(s === "quick" ? { thinkingConfig: { thinkingLevel: "low" } } : {}) }
     : { temperature: 0, responseFormat: { text: { mimeType: "application/json", schema } } };
   return JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig });
 }
@@ -41,13 +42,14 @@ async function call<T>(schema: z.ZodType<T>, system: string, user: string, timeo
     }
   };
   const began = Date.now();
-  let res = await send(SHAPES[first]);
+  let used = first === 0 && model.includes("lite") ? 1 : first; // The light model already thinks as little as it can.
+  let res = await send(SHAPES[used]);
   // If Google refuses one way of asking, try the next one and remember it.
-  for (let n = first + 1; res.status === 400 && n < SHAPES.length; n++) {
-    res = await send(SHAPES[n]);
-    if (res.ok) first = n;
+  while (res.status === 400 && used < SHAPES.length - 1) {
+    res = await send(SHAPES[++used]);
+    if (res.ok) first = used;
   }
-  console.info(`[scopelens] ${model} answered ${res.status} in ${((Date.now() - began) / 1000).toFixed(1)}s (${SHAPES[first]})`);
+  console.info(`[scopelens] ${model} answered ${res.status} in ${((Date.now() - began) / 1000).toFixed(1)}s (${SHAPES[used]})`);
   if (!res.ok) throw new GeminiError("http", `Gemini answered with status ${res.status}`, res.status);
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; promptFeedback?: { blockReason?: string } };
   if (data.promptFeedback?.blockReason) throw new GeminiError("blocked", "Gemini declined this message");
@@ -59,15 +61,15 @@ async function call<T>(schema: z.ZodType<T>, system: string, user: string, timeo
   }
 }
 
-/** One try with the main model, one with the lighter one. After that the caller uses basic mode. */
+/** One try with the first model, one with the second. After that the caller uses basic mode. */
 async function ask<T>(schema: z.ZodType<T>, system: string, user: string): Promise<T> {
   if (!hasKey()) throw new GeminiError("no_key", "No Gemini key is set");
-  const [main, light] = MODELS();
+  const [main, second] = MODELS();
   try {
-    return await call(schema, system, user, 16000, main);
+    return await call(schema, system, user, 12000, main);
   } catch (e) {
     if (e instanceof GeminiError && (e.status === 401 || e.status === 403 || e.code === "blocked")) throw e;
-    return await call(schema, system, user, 10000, light ?? main);
+    return await call(schema, system, user, 14000, second ?? main);
   }
 }
 
