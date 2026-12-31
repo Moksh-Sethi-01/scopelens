@@ -24,8 +24,8 @@ describe("Gemini route", () => {
     expect(JSON.parse(init.body as string).generationConfig.responseMimeType).toBe("application/json");
     expect(JSON.stringify(data)).not.toContain("test-key");
   });
-  it("tries the lighter model when the main one is busy", async () => {
-    const f = vi.fn().mockResolvedValueOnce(new Response("busy", { status: 503 })).mockResolvedValueOnce(answer(good));
+  it("tries the second model when the first one fails", async () => {
+    const f = vi.fn().mockResolvedValueOnce(new Response("broken", { status: 500 })).mockResolvedValueOnce(answer(good));
     vi.stubGlobal("fetch", f);
     expect((await (await analyse(req({ message: MESSAGE }))).json()).engine).toBe("gemini");
     expect(f.mock.calls[0][0]).not.toBe(f.mock.calls[1][0]);

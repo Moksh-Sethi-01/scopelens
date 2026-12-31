@@ -63,22 +63,27 @@ async function call<T>(schema: z.ZodType<T>, system: string, user: string, timeo
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
-/** Tries both models. If Google says it's overloaded (503), it waits a moment and tries again. After that the caller uses basic mode. */
+/**
+ * The first model gets up to three quick tries, because "overloaded" (503) usually passes in a second or two.
+ * Any other failure moves on to the second model. After that the caller uses basic mode.
+ */
 async function ask<T>(schema: z.ZodType<T>, system: string, user: string): Promise<T> {
   if (!hasKey()) throw new GeminiError("no_key", "No Gemini key is set");
-  const models = MODELS();
+  const [main, second = main] = MODELS();
+  const plan = [main, main, main, second, main];
   const until = Date.now() + 25_000; // The server stops at 30 seconds.
   let last: unknown;
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < plan.length; n++) {
     const left = until - Date.now();
-    if (left < 3000) break;
+    if (left < 2500) break;
     try {
-      return await call(schema, system, user, Math.min(n === 0 ? 12_000 : 14_000, left), models[n % models.length]);
+      return await call(schema, system, user, Math.min(plan[n] === main ? 12_000 : 9000, left), plan[n]);
     } catch (e) {
       last = e;
       if (!(e instanceof GeminiError) || e.status === 401 || e.status === 403 || e.code === "blocked") throw e;
-      if (n >= 1 && e.status !== 503) break;
-      if (n >= 1) await pause(n * 700);
+      if (n < 2 && e.status !== 503) n = 2; // Trying the same model again won't help.
+      else if (n < 3) await pause(700 * (n + 1));
+      else if (n === 3 && e.status !== 503 && e.code !== "timeout") break;
     }
   }
   throw last;
