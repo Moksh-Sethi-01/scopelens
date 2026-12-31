@@ -46,6 +46,7 @@ export function Workspace() {
   const [saved, setSaved] = useState(true);
   const [replyText, setReplyText] = useState("");
   const [reply, setReply] = useState<Reply | null>(null);
+  const [ai, setAi] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLHeadingElement>(null);
 
@@ -54,6 +55,7 @@ export function Workspace() {
     setProject(saved);
     if (!saved && new URLSearchParams(window.location.search).has("sample")) setMessage(SAMPLES[0].text);
     setReady(true);
+    fetch("/api/health").then((r) => r.json()).then((h) => setAi(!!h.ai)).catch(() => {});
   }, []);
   useEffect(() => {
     if (ready && project) setSaved(save(project));
@@ -84,15 +86,17 @@ export function Workspace() {
     requestAnimationFrame(() => top.current?.focus({ preventScroll: true }));
   };
 
-  const analyse = async () => {
+  const analyse = async (again?: string) => {
+    const before = project;
     setBusy(true);
     setError("");
     setNotice("");
     try {
       // The highlighter gets at least a moment on screen, so the change from message to brief is easy to follow.
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const [r] = await Promise.all([post<{ engine: Engine; limited: boolean; source: Source; items: Item[]; blocked: Blocked[]; uncovered: string[] }>("/api/analyse", { message }), new Promise((ok) => setTimeout(ok, calm ? 0 : 1500))]);
+      const [r] = await Promise.all([post<{ engine: Engine; limited: boolean; source: Source; items: Item[]; blocked: Blocked[]; uncovered: string[] }>("/api/analyse", { message: again ?? message }), new Promise((ok) => setTimeout(ok, calm ? 0 : 1500))]);
       begin({ app: "scopelens", version: 2, title: "Project brief", createdAt: new Date().toISOString(), engine: r.engine, sources: [r.source], items: r.items, blocked: r.blocked, uncovered: r.uncovered, asked: [], held: [] });
+      if (again && before) (setPast([before]), setNotice(r.engine === "gemini" ? "Read again by Gemini. Undo brings back the earlier brief." : "The AI didn’t answer, so this is basic mode again. Undo brings back the earlier brief."));
       if (r.limited) setNotice("You’ve made a lot of requests, so this one used basic mode. The AI is back in about ten minutes.");
     } catch (e) {
       setError((e as Error).message);
@@ -193,6 +197,7 @@ export function Workspace() {
     );
 
   const counts = Object.fromEntries(ORDER.map((s) => [s, project.items.filter((i) => i.status === s).length])) as Record<Status, number>;
+  const original = project.sources.find((s) => s.kind === "message")?.text;
   const look = project.items.map((i) => templateById(i.ref)).find(Boolean);
   const uncoveredNow = project.uncovered.filter((u) => !project.items.some((i) => i.quote === u));
 
@@ -203,7 +208,7 @@ export function Workspace() {
           <h1 ref={top} tabIndex={-1} className="vh">Project brief workspace</h1>
           <label htmlFor="title" className="vh">Brief title</label>
           <input id="title" className="title" value={project.title} maxLength={120} onChange={(e) => setProject({ ...project, title: e.target.value })} />
-          <p className="engine">{project.engine === "gemini" ? "Read by Gemini, then checked by code" : project.engine === "basic" ? "Basic mode: read by fixed rules, without AI. Check it more closely." : project.engine === "client" ? "Written by the client in ScopeLens" : "Sorted by hand"}</p>
+          <p className="engine">{project.engine === "gemini" ? "Read by Gemini, then checked by code" : project.engine === "basic" ? "Basic mode: read by fixed rules, without AI. Check it more closely." : project.engine === "client" ? "Written by the client in ScopeLens" : "Sorted by hand"}{ai && project.engine === "basic" && original && <> <button type="button" className="link" disabled={busy} onClick={() => analyse(original)}>{busy ? "Reading…" : "Read it with AI"}</button></>}</p>
         </div>
         <div className="acts">
           <button type="button" className="btn ghost small" onClick={undo} disabled={!past.length}>Undo</button>

@@ -2,13 +2,17 @@
 import { ProjectSchema, type Project } from "./types";
 import { recheckFile } from "./verify";
 
+/** Questions ScopeLens no longer asks. They are dropped from briefs saved before the change. */
+const RETIRED = ["Who writes the text", "Who supplies the text and photos"];
+const current = (p: Project): Project => ({ ...p, items: p.items.filter((i) => !(i.status === "missing" && RETIRED.includes(i.text))) });
+
 /** Work stays in this browser. Reads and writes are wrapped because storage can be blocked or full. */
 const KEY = "scopelens.project.v2";
 export function loadSaved(): Project | null {
   try {
     const raw = localStorage.getItem(KEY);
     const ok = raw ? ProjectSchema.safeParse(JSON.parse(raw)) : null;
-    return ok?.success ? ok.data : null;
+    return ok?.success ? current(ok.data) : null;
   } catch {
     return null;
   }
@@ -55,7 +59,7 @@ export async function openFile(file: File): Promise<{ project: Project; fixed: n
   }
   const ok = ProjectSchema.safeParse(json);
   if (!ok.success) throw new Error("That file isn’t a ScopeLens brief, or it has been damaged.");
-  return recheckFile(ok.data);
+  return recheckFile(current(ok.data));
 }
 
 export async function copy(text: string): Promise<boolean> {

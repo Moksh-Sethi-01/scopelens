@@ -30,11 +30,15 @@ describe("Gemini route", () => {
     expect((await (await analyse(req({ message: MESSAGE }))).json()).engine).toBe("gemini");
     expect(f.mock.calls[0][0]).not.toBe(f.mock.calls[1][0]);
   });
-  it("tries Google's other JSON format when the first is refused", async () => {
-    const f = vi.fn().mockResolvedValueOnce(new Response("bad field", { status: 400 })).mockResolvedValue(answer(good));
+  it("tries Google's other formats when the first is refused", async () => {
+    const refuse = () => new Response("bad field", { status: 400 });
+    const f = vi.fn().mockResolvedValueOnce(refuse()).mockResolvedValueOnce(refuse()).mockResolvedValue(answer(good));
     vi.stubGlobal("fetch", f);
     expect((await (await analyse(req({ message: MESSAGE }))).json()).engine).toBe("gemini");
-    expect(JSON.parse(f.mock.calls[1][1].body).generationConfig.responseFormat.text.mimeType).toBe("application/json");
+    const sent = f.mock.calls.map((c) => JSON.parse(c[1].body).generationConfig);
+    expect(sent[0].thinkingConfig).toEqual({ thinkingLevel: "low" });
+    expect(sent[1].thinkingConfig).toBeUndefined();
+    expect(sent[2].responseFormat.text.mimeType).toBe("application/json");
   });
   it.each([
     ["errors", async () => new Response("no", { status: 500 })],

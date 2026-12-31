@@ -27,7 +27,7 @@ export const NEEDS: Record<"pages" | "images" | "deadline" | "budget" | "done" |
   images: { category: "content", label: "Who supplies the photos", question: "Who will supply the photos?" },
   deadline: { category: "deadline", label: "Finish date", question: "What date do you need this finished by?" },
   budget: { category: "budget", label: "Budget", question: "What budget range should I plan around?" },
-  done: { category: "done", label: "Definition of done", question: "How will we both know the work is finished?" },
+  done: { category: "done", label: "When the work is finished", question: "What must be working before we both call it finished?" },
 };
 
 /** Higher means ask sooner: things that change the price or the build come first. */

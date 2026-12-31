@@ -44,7 +44,7 @@ export function checkItem(raw: RawItem, source: Source): { item: Item } | { bloc
     status = "unclear";
     note = "Marked unclear: the message doesn’t clearly rule this out.";
     question ||= `Should “${quote}” be left out?`;
-  } else if (status === "confirmed" && isConditional(clause)) {
+  } else if ((status === "confirmed" || (status === "unclear" && raw.category === "feature")) && isConditional(clause)) {
     status = "later";
     note = "Kept out of the checklist: the client said “maybe” or “later”.";
   }
@@ -142,6 +142,10 @@ export function checkAnalysis(raw: RawItem[], source: Source): Pick<Project, "it
     items.push(blankItem({ category: v.category, status: "unclear", text: `What “${v.word.toLowerCase()}” means`, origin: "quote", sourceId: source.id, quote: v.word, start: v.start, end: v.end, question: v.question }));
   }
   const uncovered = uncoveredSentences(items, source);
+  // "Budget is tight, around 20k" is one budget, not a known one and an open one.
+  const known = items.some((i) => i.category === "budget" && i.status === "confirmed");
+  const kept = known ? items.filter((i) => !(i.category === "budget" && i.status === "unclear" && !hasAmount(i.quote))) : items;
+  items.splice(0, items.length, ...kept);
   items.push(...missingItems(items));
   return { items, blocked, uncovered };
 }

@@ -12,12 +12,14 @@ export class GeminiError extends Error {
   }
 }
 
-type Shape = "mime" | "format";
-let shape: Shape = "mime";
+/** Sorting a short message needs little reasoning, so the main model is asked to think less and answer sooner. */
+const SHAPES = ["quick", "mime", "format"] as const;
+type Shape = (typeof SHAPES)[number];
+let first = 0;
 
-function body(system: string, user: string, schema: unknown, s: Shape) {
-  const generationConfig = s === "mime"
-    ? { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema }
+function body(system: string, user: string, schema: unknown, s: Shape, model: string) {
+  const generationConfig = s !== "format"
+    ? { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema, ...(s === "quick" && !model.includes("lite") ? { thinkingConfig: { thinkingLevel: "low" } } : {}) }
     : { temperature: 0, responseFormat: { text: { mimeType: "application/json", schema } } };
   return JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig });
 }
@@ -29,7 +31,7 @@ async function call<T>(schema: z.ZodType<T>, system: string, user: string, timeo
       return await fetch(`${BASE}/${model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY!.trim() },
-        body: body(system, user, json, s),
+        body: body(system, user, json, s, model),
         signal: AbortSignal.timeout(timeoutMs),
         cache: "no-store",
       });
@@ -38,14 +40,14 @@ async function call<T>(schema: z.ZodType<T>, system: string, user: string, timeo
       throw new GeminiError(slow ? "timeout" : "http", slow ? "Gemini took too long" : "Gemini could not be reached");
     }
   };
-  let res = await send(shape);
-  if (res.status === 400) {
-    // Google documents two ways to ask for JSON. If one is refused, try the other and remember it.
-    const other: Shape = shape === "mime" ? "format" : "mime";
-    const again = await send(other);
-    if (again.ok) shape = other;
-    res = again;
+  const began = Date.now();
+  let res = await send(SHAPES[first]);
+  // If Google refuses one way of asking, try the next one and remember it.
+  for (let n = first + 1; res.status === 400 && n < SHAPES.length; n++) {
+    res = await send(SHAPES[n]);
+    if (res.ok) first = n;
   }
+  console.info(`[scopelens] ${model} answered ${res.status} in ${((Date.now() - began) / 1000).toFixed(1)}s (${SHAPES[first]})`);
   if (!res.ok) throw new GeminiError("http", `Gemini answered with status ${res.status}`, res.status);
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; promptFeedback?: { blockReason?: string } };
   if (data.promptFeedback?.blockReason) throw new GeminiError("blocked", "Gemini declined this message");
