@@ -5,7 +5,8 @@
  */
 import { ambiguous, NEEDS, type Need } from "./bank";
 import { capital, clauses, dateWords, hasAmount, inventedDetails, isConditional, isExactDate, isExcludedAt, isHinglish, isNegative, isTentative, isUnsure, locate, overlap, sentenceAt, sentences, vagueWords, withoutVague } from "./text";
-import type { Blocked, Change, Item, Project, RawChange, RawItem, Source } from "./types";
+import { fitQuestion, forgotten, usable, type Gap } from "./trade";
+import type { Blocked, Change, Item, Project, RawAsk, RawChange, RawItem, Source } from "./types";
 
 export const newId = (p = "i") => p + Math.random().toString(36).slice(2, 9);
 
@@ -96,21 +97,32 @@ const VISITED = /\b(?:web ?\w*|micro ?site|\w*sites?|pages?|apps?|store|shop|e-?
 const IMAGEY = /\b(?:photos?|photographs?|pictures?|pics?|images?|logo|videos?|content|contents)\b/i;
 
 /** Adds what the message never mentions. Always "To be confirmed", never a guess. */
-export function missingItems(items: Item[]): Item[] {
+export function missingItems(items: Item[], text = "", ask: RawAsk[] = []): Item[] {
   const out: Item[] = [];
-  const add = (n: Need) => out.push(blankItem({ category: n.category, status: "missing", text: n.label, question: n.question }));
+  const push = (n: Need) => out.push(blankItem({ category: n.category, status: "missing", text: n.label, question: n.question }));
+  const good = ask.filter((a) => usable(a.question, a.about, text, inventedDetails(a.question, text)));
+  // Code decides what is missing. The AI, or a list of trades, only decides how to ask about it.
+  const add = (n: Need, gap: Gap) => {
+    const own = good.find((a) => a.about === gap);
+    push(own ? { ...n, question: own.question.trim() } : fitQuestion(gap, n, text));
+  };
   // A logo or a set of posts has no pages, so those questions are only asked for something people visit.
   const jobs = items.filter((i) => i.category === "deliverable" && i.status !== "excluded" && i.status !== "later");
   const visited = !jobs.length || jobs.some((i) => VISITED.test(i.quote + " " + i.text));
-  if (visited && !has(items, (i) => i.category === "feature")) add(NEEDS.feature);
-  if (visited && !has(items, (i) => i.category === "pages")) add(NEEDS.pages);
+  if (visited && !has(items, (i) => i.category === "feature")) add(NEEDS.feature, "feature");
+  if (visited && !has(items, (i) => i.category === "pages")) add(NEEDS.pages, "pages");
   const content = items.filter((i) => i.category === "content" && i.status !== "excluded" && i.status !== "later");
   // Writing the words is part of building the site, so only the photos are asked about.
   const images = content.some((i) => IMAGEY.test(i.quote + " " + i.text));
-  if (!images) add(NEEDS.images);
-  if (!has(items, (i) => i.category === "deadline")) add(NEEDS.deadline);
-  if (!has(items, (i) => i.category === "budget")) add(NEEDS.budget);
-  if (!has(items, (i) => i.category === "done" || i.check !== "")) add(NEEDS.done);
+  if (!images) add(NEEDS.images, "images");
+  if (!has(items, (i) => i.category === "deadline")) add(NEEDS.deadline, "deadline");
+  if (!has(items, (i) => i.category === "budget")) add(NEEDS.budget, "budget");
+  if (!has(items, (i) => i.category === "done" || i.check !== "")) add(NEEDS.done, "done");
+  // Up to two things this trade often forgets to say, unless the message already covers them.
+  const covered = (q: string) => [...items, ...out].some((i) => overlap(i.text + " " + i.quote, q) >= 0.6);
+  const special = good.filter((a) => a.about === "special" && a.label.trim() && !covered(a.label)).slice(0, 2).map((a): Need => ({ category: "other", label: capital(a.label.trim().slice(0, 48)), question: a.question.trim() }));
+  const known = special.length || !visited ? null : forgotten(text);
+  for (const n of known ? [known] : special) push(n);
   return out;
 }
 
@@ -126,7 +138,7 @@ export function uncoveredSentences(items: Item[], source: Source): string[] {
     .map((s) => s.text);
 }
 
-export function checkAnalysis(raw: RawItem[], source: Source): Pick<Project, "items" | "blocked" | "uncovered"> {
+export function checkAnalysis(raw: RawItem[], source: Source, ask: RawAsk[] = []): Pick<Project, "items" | "blocked" | "uncovered"> {
   const items: Item[] = [];
   const blocked: Blocked[] = [];
   for (const r of raw) {
@@ -157,7 +169,7 @@ export function checkAnalysis(raw: RawItem[], source: Source): Pick<Project, "it
   const known = items.some((i) => i.category === "budget" && i.status === "confirmed");
   const kept = known ? items.filter((i) => !(i.category === "budget" && i.status === "unclear" && !hasAmount(i.quote))) : items;
   items.splice(0, items.length, ...kept);
-  items.push(...missingItems(items));
+  items.push(...missingItems(items, source.text, ask));
   return { items, blocked, uncovered };
 }
 

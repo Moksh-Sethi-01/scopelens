@@ -17,12 +17,15 @@ export function checklist(project: Project): { freelancer: Task[]; client: Task[
   return out;
 }
 
+/** What this trade often forgets ranks just after the date: it can change the build, and nobody else will ask. */
+const FORGOTTEN = 75;
+
 /** Ranked by effect on price and build, without repeats. The first five are asked now. */
 export function questions(project: Project): { now: Item[]; later: Item[] } {
   const seen = new Set<string>();
   const open = project.items
     .filter((i) => (i.status === "unclear" || i.status === "missing") && i.question)
-    .map((i, n) => ({ i, n, w: WEIGHT[i.category] + (i.status === "unclear" ? 6 : 0) }))
+    .map((i, n) => ({ i, n, w: (i.category === "other" && i.status === "missing" ? FORGOTTEN : WEIGHT[i.category]) + (i.status === "unclear" ? 6 : 0) }))
     .sort((a, b) => b.w - a.w || a.n - b.n)
     .map((x) => x.i)
     .filter((i) => {

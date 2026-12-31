@@ -331,8 +331,8 @@ function Row({ i, on, pick, edit, drop }: { i: Item; on: boolean; pick: () => vo
     <motion.li layout="position" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} id={`item-${i.id}`} className={`item ${i.status} ${on ? "on" : ""}`} onFocusCapture={() => !on && i.start !== null && pick()}>
       <div className="i-top">
         <div className="i-main">
-          <span className="cat">{CATEGORY_NAMES[i.category]}</span>
-          {open && !missing ? <textarea className="i-text" rows={Math.min(4, Math.ceil(text.length / 60) || 1)} aria-label={`${CATEGORY_NAMES[i.category]}, ${NAMES[i.status]}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /> : <p className="i-text">{i.text}</p>}
+          <span className="cat">{i.status === "missing" && i.category === "other" ? "Easy to forget" : CATEGORY_NAMES[i.category]}</span>
+          {open && !missing ? <textarea className="i-text" rows={Math.min(4, Math.ceil(text.length / 60) || 1)} aria-label={`${i.status === "missing" && i.category === "other" ? "Easy to forget" : CATEGORY_NAMES[i.category]}, ${NAMES[i.status]}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /> : <p className="i-text">{i.text}</p>}
           {i.quote && i.quote !== i.text && <button type="button" className="quote" onClick={pick} aria-pressed={on}>{i.origin === "quote" ? `“${i.quote}”` : i.quote}</button>}
           {!i.quote && !i.note && i.origin === "freelancer" && <p className="i-note">Added by you.</p>}
           {i.note && <p className="i-note">{i.note}</p>}

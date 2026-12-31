@@ -163,6 +163,36 @@ describe("messy messages in basic mode", () => {
   });
 });
 
+describe("questions that fit the business", () => {
+  const asks = (text: string, ask?: Parameters<typeof checkAnalysis>[2]) => checkAnalysis(basicAnalysis(text), src(text), ask).items.filter((i) => i.status === "missing");
+  it("never asks a bar and a dentist the same thing", () => {
+    const bar = asks("I want a website for my bar").map((i) => i.question);
+    const clinic = asks("I want a website for my dental clinic").map((i) => i.question);
+    expect(bar[0]).toContain("drinks menu");
+    expect(clinic[0]).toContain("patients");
+    // Only the plain budget and date questions may match.
+    expect(bar.filter((q) => clinic.includes(q)).length).toBeLessThanOrEqual(2);
+  });
+  it("adds what the trade forgets, unless the client said it", () => {
+    expect(asks("I want a website for my bar").map((i) => i.text)).toContain("Age check");
+    expect(asks("I want a website for my bar with an age check").map((i) => i.text)).not.toContain("Age check");
+  });
+  it("uses the AI's wording for real gaps only, and never an invented price or who writes the text", () => {
+    const ask = [
+      { about: "budget" as const, label: "Budget", question: "Is ₹50,000 fine for the bar’s website?" },
+      { about: "pages" as const, label: "Pages", question: "Do you want pages for cocktails, live music and private parties?" },
+      { about: "deadline" as const, label: "Date", question: "Is there an opening night to hit?" },
+      { about: "special" as const, label: "The text", question: "Who will write the cocktail descriptions?" },
+      { about: "special" as const, label: "Private hire", question: "Can people hire the whole bar through the site?" },
+    ];
+    const out = asks("I want a website for my bar. Launch by 15 March.", ask);
+    expect(out.find((i) => i.category === "budget")!.question).not.toContain("50");
+    expect(out.find((i) => i.category === "pages")!.question).toBe(ask[1].question);
+    expect(out.some((i) => i.category === "deadline")).toBe(false);
+    expect(out.filter((i) => i.category === "other").map((i) => i.text)).toEqual(["Private hire"]);
+  });
+});
+
 describe("client answers and files", () => {
   const a: Answers = {
     ...EMPTY, name: "Asha", kind: "beauty", look: "hair-salon", goals: ["book", "prices"], goalNote: "See a simple gift card page", booking: "approve", parts: ["services", "contact"],

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { basicAnalysis } from "@/lib/basic";
 import { geminiAnalysis, hasKey } from "@/lib/gemini";
 import { fail, logEngine, read, tooMany } from "@/lib/server";
-import { MAX_MESSAGE, type Engine, type RawItem } from "@/lib/types";
+import { MAX_MESSAGE, type Engine, type RawAsk, type RawItem } from "@/lib/types";
 import { checkAnalysis } from "@/lib/verify";
 
 export const maxDuration = 30;
@@ -18,16 +18,19 @@ export async function POST(req: Request) {
 
   let engine: Engine = "basic";
   let raw: RawItem[] | null = null;
+  let ask: RawAsk[] = [];
   const limited = tooMany(req);
   if (hasKey() && !limited) {
     try {
-      raw = (await geminiAnalysis(message)).items;
+      const read = await geminiAnalysis(message);
+      raw = read.items;
+      ask = read.ask ?? [];
       engine = "gemini";
     } catch (e) {
       logEngine("analyse", e);
     }
   }
   const source = { id: "message", kind: "message" as const, label: "Client message", text: message };
-  const result = checkAnalysis(raw ?? basicAnalysis(message), source);
+  const result = checkAnalysis(raw ?? basicAnalysis(message), source, ask);
   return NextResponse.json({ engine, limited, source, ...result });
 }

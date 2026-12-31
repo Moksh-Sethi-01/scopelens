@@ -21,7 +21,13 @@ export const RawItemSchema = z.object({
   question: z.string().describe("One short question for the client if unclear, otherwise empty"),
 });
 export type RawItem = z.infer<typeof RawItemSchema>;
-export const RawAnalysisSchema = z.object({ items: z.array(RawItemSchema) });
+export const RawAskSchema = z.object({
+  about: z.enum(["feature", "pages", "images", "deadline", "budget", "done", "special"]).describe("What the message never mentions. special: something people in this business often forget to say"),
+  label: z.string().describe("Two to four plain words naming the gap"),
+  question: z.string().describe("One short question written for this exact business"),
+});
+export type RawAsk = z.infer<typeof RawAskSchema>;
+export const RawAnalysisSchema = z.object({ items: z.array(RawItemSchema), ask: z.array(RawAskSchema).optional().describe("Always fill this in: one entry for each value of about, and up to two for special") });
 
 export const RawChangeSchema = RawItemSchema.extend({
   kind: z.enum(["answer", "change", "new"]),

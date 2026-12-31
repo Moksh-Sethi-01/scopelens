@@ -98,10 +98,18 @@ Rules
 - category: deliverable (the thing to build), feature (what it does), pages, content (text, photos, logo and who supplies them), style, deadline, budget, done (how to judge it finished), constraint (a must or limit), other.
 - Do not report missing information. Do not guess. Greetings are not items.`;
 
+const ASK = `Questions (the ask list)
+- These are about what the message does NOT say. The rules above on missing information are for items only.
+- Write one question for each of: feature (what visitors should be able to do), pages, images (who has the photos), deadline, budget, done (what must work before it counts as finished). Write one or two for special: a decision that this kind of business usually forgets to mention and that changes the work, such as an age check for a bar or notice time for cake orders.
+- Fit every question to this exact business. Offer two or three real choices from that trade. A bar and a dentist must never get the same wording.
+- Plain words a shop owner uses, under 28 words, one question each, ending with a question mark.
+- Never suggest a price or a date. Never ask who writes the text. Never ask how orders or messages should reach them.
+- Don't ask about anything the message already answers or rules out.`;
+
 const wrap = (s: string) => `<client_text>\n${s.replace(/<\/?client_text>/gi, "")}\n</client_text>`;
 
 export function geminiAnalysis(message: string) {
-  return ask(RawAnalysisSchema, `You read a client's project request for a freelancer and sort what it says into items.\n\n${RULES}`, wrap(message));
+  return ask(RawAnalysisSchema, `You read a client's project request for a freelancer and sort what it says into items. Then you write the questions the freelancer should send.\n\n${RULES}\n\n${ASK}`, wrap(message));
 }
 
 export function geminiReply(project: Project, reply: string) {
