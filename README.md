@@ -43,6 +43,7 @@ The AI only suggests. Code decides what may enter the brief (`src/lib/verify.ts`
 
 | Part | Where |
 |---|---|
+| Questions that fit the client's business | `src/lib/trade.ts` |
 | Source check, missing details, replies | `src/lib/verify.ts` |
 | Reading "no", "maybe", vague words, dates | `src/lib/text.ts` |
 | Gemini calls and prompts | `src/lib/gemini.ts` |
@@ -96,7 +97,7 @@ All requests are made up. Samples this small show direction, not proof. Each col
 | Missing details reported | 12 of 12 | 14 of 15 |
 | Excluded or "maybe" work confirmed | 0 | 0 |
 
-The mistakes were then fixed, so later scores on those sets aren't a fair test. In live tests Gemini answered in about 4 seconds. When Google is overloaded, ScopeLens retries and then falls back to basic mode.
+Writing questions for each kind of business was added after these runs. The mistakes were then fixed, so later scores on those sets aren't a fair test. In live tests Gemini answered in about 4 seconds. When Google is overloaded, ScopeLens retries and then falls back to basic mode.
 
 ## Known limits
 

@@ -103,7 +103,8 @@ export function missingItems(items: Item[], text = "", ask: RawAsk[] = []): Item
   const good = ask.filter((a) => usable(a.question, a.about, text, inventedDetails(a.question, text)));
   // Code decides what is missing. The AI, or a list of trades, only decides how to ask about it.
   const add = (n: Need, gap: Gap) => {
-    const own = good.find((a) => a.about === gap);
+    // If the AI only repeats the general wording, the trade list usually asks it better.
+    const own = good.find((a) => a.about === gap && (gap === "budget" || overlap(a.question, n.question) < 0.6));
     push(own ? { ...n, question: own.question.trim() } : fitQuestion(gap, n, text));
   };
   // A logo or a set of posts has no pages, so those questions are only asked for something people visit.

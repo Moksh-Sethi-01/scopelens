@@ -12,4 +12,5 @@ photos    6/6      1/1   3/3            1/1
 total     32/34    6/6   7/8            12/12
 
 Excluded or "maybe" items in the confirmed list: 0. Confirmed items without a real quote: 0.
+The prompt has since gained a list of questions to write for each business. The sorting rules are the same.
 Both misses were fixed in code after this run. The scores above are from before the fix.
